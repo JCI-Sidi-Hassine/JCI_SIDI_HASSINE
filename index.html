@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JCI Sidi Hassine - Junior Chamber International</title>
+  <meta name="description" content="Site officiel de la JCI Sidi Hassine (Junior Chamber International), section Sidi Hassine, Tunisie. Découvrez nos actions, nos formations et engagez-vous pour un impact durable dans votre communauté.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==========================================
+       HEADER & NAVIGATION
+       ========================================== -->
+  <header class="header" id="header">
+    <div class="container header-container">
+      <a href="#accueil" class="logo">
+        <img src="image/logo.png" alt="JCI Sidi Hassine Logo" class="logo-icon">
+
+      </a>
+      
+      <nav>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="#accueil" class="nav-link active">Accueil</a></li>
+          <li><a href="#actions" class="nav-link">Nos Actions</a></li>
+          <li><a href="#news-formations" class="nav-link">Formations & Actus</a></li>
+          <li><a href="#a-propos" class="nav-link">À propos</a></li>
+          <li><a href="#bureau" class="nav-link">Bureau Exécutif</a></li>
+          <li><a href="#partenaires" class="nav-link">Partenaires</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Menu principal">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       HERO SECTION
+       ========================================== -->
+  <section class="hero" id="accueil">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="badge">JCI Sidi Hassine - Mandat 2026</span>
+        <h1 class="hero-title">S'engager pour <span>Impacter</span> et Créer du Changement</h1>
+        <p class="hero-description">
+          La Jeune Chambre Internationale (JCI) Sidi Hassine est un réseau dynamique de jeunes citoyennes et citoyens actifs engagés à créer des changements positifs durables à travers des actions sociales, écologiques, économiques et des programmes de formation d'excellence.
+        </p>
+        <div class="hero-buttons">
+          <a href="#actions" class="btn btn-primary">Découvrir nos actions</a>
+          <a href="#contact" class="btn btn-secondary">Nous rejoindre</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-image-wrapper">
+          <img src="image/AGP.png" alt="Membres JCI Sidi Hassine travaillant en équipe" class="hero-image">
+          <div class="hero-shape"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       STATISTICS COUNTERS
+       ========================================== -->
+  <section class="stats" id="stats">
+    <div class="container stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-number" id="stat-members" data-target="42">0</div>
+        <div class="stat-label">Membres Actifs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-number" id="stat-public" data-target="2500">0</div>
+        <div class="stat-label">Public Ciblé</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚙️</div>
+        <div class="stat-number" id="stat-actions" data-target="64">0</div>
+        <div class="stat-label">Actions Réalisées</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-number" id="stat-years" data-target="12">0</div>
+        <div class="stat-label">Années d'existence</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION NOS ACTIONS
+       ========================================== -->
+  <section class="section-light reveal" id="actions">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Nos Actions Phares</h2>
+        <p class="section-subtitle">Découvrez les projets communautaires et initiatives menées par notre section au service du développement local de Sidi Hassine.</p>
+      </div>
+      <div class="actions-grid" id="actions-grid">
+        <!-- Actions loaded dynamically via script.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FORMATIONS & ACTUALITÉS
+       ========================================== -->
+  <section class="section-alt reveal" id="news-formations">
+    <div class="container news-formations-grid">
+      
+      <!-- Formations Column -->
+      <div>
+        <h3 class="column-title">Formations à venir</h3>
+        <div class="formations-list" id="formations-list">
+          <!-- Formations loaded dynamically via script.js -->
+        </div>
+      </div>
+
+      <!-- News/Actualités Column -->
+      <div>
+        <h3 class="column-title">Dernières Actualités</h3>
+        <div class="news-list" id="news-list">
+          <!-- News/Actus loaded dynamically via script.js -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       À PROPOS / QUI SOMMES-NOUS
+       ========================================== -->
+  <section class="section-light reveal" id="a-propos">
+    <div class="container about-grid">
+      <div class="about-content-left">
+        <span class="badge">Qui sommes-nous ?</span>
+        <h3>Bâtir un avenir meilleur pour notre communauté</h3>
+        <p class="about-text">
+          La JCI Sidi Hassine fait partie de la Jeune Chambre Internationale (JCI), un mouvement mondial de jeunes leaders présents dans plus de 100 pays. Notre mission consiste à offrir des opportunités de développement aux jeunes en leur donnant les capacités de créer des changements positifs.
+        </p>
+        <p class="about-text">
+          Établie depuis plus de 6 ans à Sidi Hassine, notre section s'efforce d'identifier les besoins prioritaires de notre localité (sur le plan environnemental, éducatif, social et d'employabilité) et d'y apporter des solutions collectives, novatrices et durables.
+        </p>
+        
+        <div class="credo-box">
+          <h4 class="credo-title">Le Crédo de la JCI</h4>
+          <p class="credo-text">Nous croyons :
+Que la foi en Dieu donne à la vie son véritable sens ;
+Que la fraternité humaine surpasse la souveraineté des nations ;
+Que la liberté individuelle et de l'entreprise garantissent mieux la justice économique ;
+Que l'autorité doit s'appuyer sur la loi et non sur l'arbitraire ;
+Que la personne humaine est la plus précieuse des richesses ;
+Et que servir l'humanité est l'œuvre la plus noble d'une vie.</p>
+        </div>
+      </div>
+      
+      <div class="about-pillars">
+        <div class="pillar-card">
+          <div class="pillar-icon">💡</div>
+          <h4 class="pillar-title">Notre Vision</h4>
+          <p class="pillar-desc">Être le principal réseau mondial de jeunes leaders actifs qui créent des changements positifs dans le monde.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🚀</div>
+          <h4 class="pillar-title">Notre Mission</h4>
+          <p class="pillar-desc">Offrir des opportunités de développement aux jeunes en leur donnant la capacité de créer des changements positifs.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🌱</div>
+          <h4 class="pillar-title">Impact Local</h4>
+          <p class="pillar-desc">Innover et agir au cœur de Sidi Hassine pour améliorer les infrastructures sociales, éduquer à l'environnement et favoriser l'entrepreneuriat.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🎯</div>
+          <h4 class="pillar-title">Leadership</h4>
+          <p class="pillar-desc">Former nos membres à la prise de responsabilité, à la gestion de projet et à l'exercice du leadership citoyen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       BUREAU EXÉCUTIF (ARCHIVES)
+       ========================================== -->
+  <section class="section-alt reveal" id="bureau">
+    <div class="container">
+      <div class="bureau-header">
+        <div class="bureau-header-title">
+          <h2>Le Bureau Exécutif</h2>
+          <p class="section-subtitle">Découvrez l'équipe dirigeante qui insuffle l'énergie et orchestre les projets de notre organisation.</p>
+        </div>
+        <div class="archive-selector-wrapper">
+          <span class="archive-label">Mandature :</span>
+          <select id="bureau-year-select" class="archive-select">
+            <!-- Years loaded dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <div class="bureau-grid" id="bureau-grid">
+        <!-- Bureau members loaded dynamically via script.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       NOS PARTENAIRES
+       ========================================== -->
+  <section class="section-light reveal" id="partenaires">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Nos Partenaires & Sponsors</h2>
+        <p class="section-subtitle">Nous remercions chaleureusement les institutions et entreprises qui soutiennent nos projets et rendent possible notre impact sur le terrain.</p>
+      </div>
+      <div class="partners-slider" id="partners-grid">
+        <!-- Partners loaded dynamically via script.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CONTACT SECTION
+       ========================================== -->
+  <section class="section-alt reveal" id="contact">
+    <div class="container contact-grid">
+      
+      <!-- Contact Info -->
+      <div class="contact-info">
+        <span class="badge">Contactez-nous</span>
+        <h3>Restons en contact pour bâtir l'avenir</h3>
+        <p class="about-text">Vous avez des questions sur nos activités ? Vous souhaitez devenir membre ou établir un partenariat ? Remplissez le formulaire ou contactez-nous via les coordonnées ci-dessous.</p>
+        
+        <div class="contact-item">
+          <div class="contact-icon-box">📍</div>
+          <div class="contact-text-box">
+            <h4>Adresse</h4>
+            <p>Pavillon Du Quartier- Maison des Jeunes 20 mars, Sidi Hassine, Tunisie</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon-box">✉️</div>
+          <div class="contact-text-box">
+            <h4>E-mail</h4>
+            <p>jcisidihassine@gmail.com</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon-box">📞</div>
+          <div class="contact-text-box">
+            <h4>Téléphone</h4>
+            <p>+216 50 340 512</p>
+          </div>
+        </div>
+
+        <div class="contact-socials">
+          <h4>Suivez-nous</h4>
+          <div class="social-links">
+            <a href="https://www.facebook.com/JCI.Sidi.Hassine" class="social-btn" aria-label="Facebook">FB</a>
+            <a href="https://www.instagram.com/jcisidihassine/" class="social-btn" aria-label="Instagram">IG</a>
+            <a href="https://www.linkedin.com/company/jci-sidi-hassine/posts/?feedView=all" class="social-btn" aria-label="LinkedIn">LN</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Form Link Card -->
+      <div class="contact-form-box" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 4rem 3rem;">
+        <div style="font-size: 4.5rem; margin-bottom: 1.5rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));">📝</div>
+        <h3 style="font-size: 1.8rem; margin-bottom: 1rem; color: var(--navy);">Formulaire d'Inscription — Rejoignez Notre Famille</h3>
+        <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 2rem; max-width: 450px; line-height: 1.6;">
+Envie de rejoindre la famille JCI Sidi Hassine ? Remplissez notre formulaire d'inscription en ligne pour soumettre votre demande d'adhésion. </p>
+        <a href="https://forms.gle/MuSe8qdMqzfD9yi67" target="_blank" rel="noopener" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem; width: 100%; max-width: 320px; box-shadow: var(--shadow-accent);">
+          Remplir le formulaire &rarr;
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      
+      <div class="footer-about">
+        <div class="logo">
+          <img src="image/logo.png" alt="JCI Sidi Hassine Logo" class="logo-icon">
+          <div class="logo-text">
+            <span class="jci-title">JCI</span>
+            <span class="jci-sub">Sidi Hassine</span>
+          </div>
+        </div>
+        <p>Une communauté de jeunes citoyens actifs qui s'engagent à offrir des opportunités de développement aux jeunes afin de créer des changements positifs.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Liens Rapides</h4>
+        <ul class="footer-links">
+          <li><a href="#accueil">Accueil</a></li>
+          <li><a href="#actions">Nos Actions</a></li>
+          <li><a href="#news-formations">Formations & Actus</a></li>
+          <li><a href="#a-propos">Qui Sommes-Nous</a></li>
+          <li><a href="#bureau">Bureau Exécutif</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-title">Nous contacter</h4>
+        <div class="footer-contact-list">
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">📍</span>
+            <span>Pavillon Du Quartier- Maison des Jeunes 20 mars, Sidi Hassine, Tunisie</span>
+          </div>
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">✉️</span>
+            <span>jcisidihassine@gmail.com</span>
+          </div>
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon">📞</span>
+            <span>+216 50 340 512</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="container footer-bottom">
+      <p class="copyright">&copy; 2026 JCI Sidi Hassine. Tous droits réservés. Conçu pour le développement local.</p>
+      <a href="admin.html" class="footer-admin-link">Espace Administrateur</a>
+    </div>
+  </footer>
+
+  <!-- Include Data and Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

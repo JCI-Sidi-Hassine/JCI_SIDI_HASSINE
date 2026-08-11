@@ -1,0 +1,872 @@
+/* ==========================================================================
+   JCI Sidi Hassine - Administrative Backend Script
+   ========================================================================== */
+
+let currentActionImages = [];
+
+// Renders thumbnails of images in currentActionImages with a delete button for each
+function renderActionImagesPreview() {
+  const container = document.getElementById("action-images-preview");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (currentActionImages.length === 0) {
+    container.innerHTML = `<span style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">Aucune image sélectionnée (min. 1 requis).</span>`;
+    return;
+  }
+
+  currentActionImages.forEach((img, index) => {
+    const box = document.createElement("div");
+    box.className = "action-img-preview-box";
+    
+    const isImage = img.startsWith("data:") || img.startsWith("http");
+    const srcVal = isImage ? img : "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300";
+
+    box.innerHTML = `
+      <img src="${srcVal}" alt="Preview" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=300'">
+      <button type="button" class="action-img-preview-delete" onclick="removeActionPreviewImage(${index})" title="Supprimer">&times;</button>
+    `;
+    container.appendChild(box);
+  });
+}
+
+// Global helper to delete a specific preview thumbnail
+window.removeActionPreviewImage = function(index) {
+  currentActionImages.splice(index, 1);
+  renderActionImagesPreview();
+};
+
+document.addEventListener("DOMContentLoaded", async () => {
+  // Wait for online database sync if active
+  if (window.jciDataReady) {
+    await window.jciDataReady;
+  }
+
+  initAuth();
+  initDashboardTabs();
+  initFormSubmissions();
+});
+
+/* ==========================================================================
+   Authentication & Session Control
+   ========================================================================== */
+const DEFAULT_USER = "admin";
+const DEFAULT_PASS = "JCI_sh_2026";
+
+function initAuth() {
+  const loginWrapper = document.getElementById("login-wrapper");
+  const dashboardWrapper = document.getElementById("dashboard-wrapper");
+  const loginForm = document.getElementById("login-form");
+  const logoutBtn = document.getElementById("logout-btn");
+  const loginAlert = document.getElementById("login-alert");
+
+  // Check current session state
+  const isLogged = sessionStorage.getItem("jci_admin_logged_in");
+  if (isLogged === "true") {
+    loginWrapper.style.display = "none";
+    dashboardWrapper.style.display = "flex";
+    loadDashboardData();
+  } else {
+    loginWrapper.style.display = "flex";
+    dashboardWrapper.style.display = "none";
+  }
+
+  // Handle Login form
+  if (loginForm) {
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById("username").value.trim();
+      const passwordInput = document.getElementById("password").value.trim();
+
+      if (usernameInput === DEFAULT_USER && passwordInput === DEFAULT_PASS) {
+        sessionStorage.setItem("jci_admin_logged_in", "true");
+        loginAlert.style.display = "none";
+        loginForm.reset();
+        
+        // Transition views
+        loginWrapper.style.display = "none";
+        dashboardWrapper.style.display = "flex";
+        loadDashboardData();
+      } else {
+        loginAlert.textContent = "Identifiants incorrects. Veuillez réessayer.";
+        loginAlert.style.display = "block";
+      }
+    });
+  }
+
+  // Handle Logout
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("jci_admin_logged_in");
+      dashboardWrapper.style.display = "none";
+      loginWrapper.style.display = "flex";
+    });
+  }
+}
+
+/* ==========================================================================
+   Dashboard Tabs Navigation
+   ========================================================================== */
+function initDashboardTabs() {
+  const menuLinks = document.querySelectorAll(".admin-menu-link");
+  const sections = document.querySelectorAll(".admin-section");
+
+  menuLinks.forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      
+      // Remove active states
+      menuLinks.forEach(l => l.classList.remove("active"));
+      sections.forEach(s => s.classList.remove("active"));
+
+      // Add active state to clicked
+      link.classList.add("active");
+      const targetId = link.getAttribute("data-target");
+      const targetSection = document.getElementById(targetId);
+      if (targetSection) {
+        targetSection.classList.add("active");
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   Dashboard Data Loading
+   ========================================================================== */
+function loadDashboardData() {
+  renderAdminActions();
+  renderAdminFormations();
+  renderAdminNews();
+  renderAdminStats();
+  initAdminBureauSection();
+  renderAdminPartners();
+}
+
+/* ==========================================================================
+   A. Actions CRUD Operations
+   ========================================================================== */
+function renderAdminActions() {
+  const tbody = document.getElementById("admin-actions-tbody");
+  if (!tbody) return;
+
+  const actions = JciData.getActions() || [];
+  tbody.innerHTML = "";
+
+  if (actions.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Aucune action enregistrée.</td></tr>`;
+    return;
+  }
+
+  actions.forEach(action => {
+    const tr = document.createElement("tr");
+    const imgUrl = action.image || "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600";
+    
+    tr.innerHTML = `
+      <td><img src="${imgUrl}" alt="${action.title}" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600'"></td>
+      <td style="font-weight: 600; color: var(--navy);">${action.title}</td>
+      <td>${action.date}</td>
+      <td>${action.partners || "N/A"}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-edit" onclick="editAction('${action.id}')" title="Modifier">✏️</button>
+          <button class="btn-icon btn-icon-delete" onclick="deleteAction('${action.id}')" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Global modal control helpers
+window.openActionModal = function() {
+  document.getElementById("form-action").reset();
+  document.getElementById("action-edit-id").value = "";
+  document.getElementById("modal-action-title").textContent = "Ajouter une Action";
+  currentActionImages = [];
+  renderActionImagesPreview();
+  document.getElementById("modal-action").classList.add("active");
+};
+
+window.editAction = function(id) {
+  const actions = JciData.getActions();
+  const action = actions.find(a => a.id === id);
+  if (!action) return;
+
+  document.getElementById("action-edit-id").value = action.id;
+  document.getElementById("action-title-input").value = action.title;
+  document.getElementById("action-date-input").value = action.date;
+  document.getElementById("action-image-input").value = ""; // Clear URL field
+  document.getElementById("action-partners-input").value = action.partners || "";
+  document.getElementById("action-desc-input").value = action.description;
+
+  // Load existing images
+  currentActionImages = action.images ? [...action.images] : (action.image ? [action.image] : []);
+  renderActionImagesPreview();
+
+  document.getElementById("modal-action-title").textContent = "Modifier l'action";
+  document.getElementById("modal-action").classList.add("active");
+};
+
+window.deleteAction = function(id) {
+  if (confirm("Êtes-vous sûr de vouloir supprimer cette action ?")) {
+    let actions = JciData.getActions() || [];
+    actions = actions.filter(a => a.id !== id);
+    JciData.saveActions(actions);
+    renderAdminActions();
+  }
+};
+
+/* ==========================================================================
+   B. Formations & News CRUD Operations
+   ========================================================================== */
+function renderAdminFormations() {
+  const tbody = document.getElementById("admin-formations-tbody");
+  if (!tbody) return;
+
+  const formations = JciData.getFormations() || [];
+  tbody.innerHTML = "";
+
+  if (formations.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Aucune formation enregistrée.</td></tr>`;
+    return;
+  }
+
+  formations.forEach(form => {
+    const tr = document.createElement("tr");
+    const imgUrl = form.image || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600";
+
+    tr.innerHTML = `
+      <td><img src="${imgUrl}" alt="${form.title}" onerror="this.src='https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600'"></td>
+      <td style="font-weight: 600; color: var(--navy);">${form.title}</td>
+      <td>${form.date}</td>
+      <td>${form.trainer}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-edit" onclick="editFormation('${form.id}')" title="Modifier">✏️</button>
+          <button class="btn-icon btn-icon-delete" onclick="deleteFormation('${form.id}')" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openFormationModal = function() {
+  document.getElementById("form-formation").reset();
+  document.getElementById("formation-edit-id").value = "";
+  document.getElementById("modal-formation-title").textContent = "Ajouter une Formation";
+  document.getElementById("modal-formation").classList.add("active");
+};
+
+window.editFormation = function(id) {
+  const formations = JciData.getFormations();
+  const form = formations.find(f => f.id === id);
+  if (!form) return;
+
+  document.getElementById("formation-edit-id").value = form.id;
+  document.getElementById("formation-title-input").value = form.title;
+  document.getElementById("formation-date-input").value = form.date;
+  // If image is a local upload (Base64), do not show it in the URL input
+  document.getElementById("formation-image-input").value = form.image.startsWith("data:") ? "" : form.image;
+  document.getElementById("formation-trainer-input").value = form.trainer;
+  document.getElementById("formation-link-input").value = form.link;
+  document.getElementById("formation-desc-input").value = form.description;
+
+  document.getElementById("modal-formation-title").textContent = "Modifier la formation";
+  document.getElementById("modal-formation").classList.add("active");
+};
+
+window.deleteFormation = function(id) {
+  if (confirm("Êtes-vous sûr de vouloir supprimer cette formation ?")) {
+    let formations = JciData.getFormations() || [];
+    formations = formations.filter(f => f.id !== id);
+    JciData.saveFormations(formations);
+    renderAdminFormations();
+  }
+};
+
+// News CRUD helpers
+function renderAdminNews() {
+  const tbody = document.getElementById("admin-news-tbody");
+  if (!tbody) return;
+
+  const news = JciData.getNews() || [];
+  tbody.innerHTML = "";
+
+  if (news.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucune actualité enregistrée.</td></tr>`;
+    return;
+  }
+
+  news.forEach(item => {
+    const tr = document.createElement("tr");
+    const imgUrl = item.image || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600";
+
+    tr.innerHTML = `
+      <td><img src="${imgUrl}" alt="${item.title}" onerror="this.src='https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600'"></td>
+      <td style="font-weight: 600; color: var(--navy);">${item.title}</td>
+      <td>${item.date}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-edit" onclick="editNews('${item.id}')" title="Modifier">✏️</button>
+          <button class="btn-icon btn-icon-delete" onclick="deleteNews('${item.id}')" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openNewsModal = function() {
+  document.getElementById("form-news").reset();
+  document.getElementById("news-edit-id").value = "";
+  document.getElementById("modal-news-title").textContent = "Ajouter une Actualité";
+  document.getElementById("modal-news").classList.add("active");
+};
+
+window.editNews = function(id) {
+  const newsList = JciData.getNews();
+  const news = newsList.find(n => n.id === id);
+  if (!news) return;
+
+  document.getElementById("news-edit-id").value = news.id;
+  document.getElementById("news-title-input").value = news.title;
+  document.getElementById("news-date-input").value = news.date;
+  // If image is a local upload (Base64), do not show it in the URL input
+  document.getElementById("news-image-input").value = news.image.startsWith("data:") ? "" : news.image;
+  document.getElementById("news-desc-input").value = news.description;
+
+  document.getElementById("modal-news-title").textContent = "Modifier l'actualité";
+  document.getElementById("modal-news").classList.add("active");
+};
+
+window.deleteNews = function(id) {
+  if (confirm("Êtes-vous sûr de vouloir supprimer cette actualité ?")) {
+    let news = JciData.getNews() || [];
+    news = news.filter(n => n.id !== id);
+    JciData.saveNews(news);
+    renderAdminNews();
+  }
+};
+
+/* ==========================================================================
+   C. Bureau Exécutif (Archivage System)
+   ========================================================================== */
+function initAdminBureauSection() {
+  const select = document.getElementById("admin-bureau-year-select");
+  if (!select) return;
+
+  const bureau = JciData.getBureau() || {};
+  select.innerHTML = "";
+
+  const years = Object.keys(bureau).sort((a, b) => b - a);
+
+  if (years.length === 0) {
+    select.innerHTML = `<option value="">N/A</option>`;
+    renderAdminBureauMembers("");
+    return;
+  }
+
+  years.forEach(year => {
+    const opt = document.createElement("option");
+    opt.value = year;
+    opt.textContent = year;
+    select.appendChild(opt);
+  });
+
+  // Render first year
+  renderAdminBureauMembers(years[0]);
+
+  // Listen to select
+  select.onchange = (e) => {
+    renderAdminBureauMembers(e.target.value);
+  };
+}
+
+function renderAdminBureauMembers(year) {
+  const tbody = document.getElementById("admin-bureau-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  if (!year) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucune mandature.</td></tr>`;
+    return;
+  }
+
+  const bureau = JciData.getBureau() || {};
+  const members = bureau[year] || [];
+
+  if (members.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucun membre inscrit pour ${year}.</td></tr>`;
+    return;
+  }
+
+  members.forEach((member, index) => {
+    const tr = document.createElement("tr");
+    const photoUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+
+    tr.innerHTML = `
+      <td><img src="${photoUrl}" alt="${member.name}" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'"></td>
+      <td style="font-weight: 600; color: var(--navy);">${member.name}</td>
+      <td><span class="admin-user-badge" style="background-color: rgba(43,168,224,0.1); color: var(--blue); border: none;">${member.role}</span></td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-delete" onclick="deleteBureauMember(${index})" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openMemberModal = function() {
+  const select = document.getElementById("admin-bureau-year-select");
+  if (!select || !select.value) {
+    alert("Veuillez d'abord créer ou sélectionner une mandature.");
+    return;
+  }
+  document.getElementById("form-member").reset();
+  document.getElementById("modal-member").classList.add("active");
+};
+
+window.deleteBureauMember = function(index) {
+  const select = document.getElementById("admin-bureau-year-select");
+  const year = select.value;
+  if (!year) return;
+
+  if (confirm("Voulez-vous vraiment retirer ce membre de l'équipe ?")) {
+    const bureau = JciData.getBureau() || {};
+    if (bureau[year]) {
+      bureau[year].splice(index, 1);
+      JciData.saveBureau(bureau);
+      renderAdminBureauMembers(year);
+    }
+  }
+};
+
+/* ==========================================================================
+   D. Stats Management
+   ========================================================================== */
+function renderAdminStats() {
+  const stats = JciData.getStats();
+  if (!stats) return;
+
+  document.getElementById("stat-input-members").value = stats.members;
+  document.getElementById("stat-input-public").value = stats.targetPublic;
+  document.getElementById("stat-input-actions").value = stats.actions;
+  document.getElementById("stat-input-years").value = stats.years;
+}
+
+/* ==========================================================================
+   E. Partners CRUD Operations
+   ========================================================================== */
+function renderAdminPartners() {
+  const tbody = document.getElementById("admin-partners-tbody");
+  if (!tbody) return;
+
+  const partners = JciData.getPartners() || [];
+  tbody.innerHTML = "";
+
+  if (partners.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucun partenaire enregistré.</td></tr>`;
+    return;
+  }
+
+  partners.forEach(partner => {
+    const tr = document.createElement("tr");
+    
+    // Check if logo is an image (Base64 or URL) or emoji text
+    const isImage = partner.logo && (partner.logo.startsWith("data:") || partner.logo.startsWith("http"));
+    const logoHtml = isImage 
+      ? `<img src="${partner.logo}" style="width: 50px; height: 50px; object-fit: contain; border-radius: var(--border-radius-sm);" alt="Logo">`
+      : `<span style="font-size: 2rem;">${partner.logo || "🤝"}</span>`;
+
+    tr.innerHTML = `
+      <td>${logoHtml}</td>
+      <td style="font-weight: 600; color: var(--navy);">${partner.name}</td>
+      <td><a href="${partner.link || "#"}" target="_blank" style="color: var(--blue); font-weight: 500;">${partner.link || "Aucun"}</a></td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-delete" onclick="deletePartner('${partner.id}')" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openPartnerModal = function() {
+  document.getElementById("form-partner").reset();
+  document.getElementById("modal-partner").classList.add("active");
+};
+
+window.deletePartner = function(id) {
+  if (confirm("Supprimer ce partenaire ?")) {
+    let partners = JciData.getPartners() || [];
+    partners = partners.filter(p => p.id !== id);
+    JciData.savePartners(partners);
+    renderAdminPartners();
+  }
+};
+
+/* ==========================================================================
+   Image Processing Helpers (File Upload & Compression)
+   ========================================================================== */
+
+// Reads a local file, resizes it using Canvas (max 800x600) and compresses it to Base64 JPEG.
+// This keeps the size under 60KB and avoids filling up localStorage.
+function compressAndConvertImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 800;
+        const MAX_HEIGHT = 600;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Convert to Base64 JPEG with 0.75 quality
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error("Failed to load image"));
+      img.src = event.target.result;
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+// Asynchronously gets the image Base64 string from file input, or URL string from URL input.
+async function getEntityImage(fileInput, urlInput) {
+  if (fileInput && fileInput.files && fileInput.files.length > 0) {
+    try {
+      const file = fileInput.files[0];
+      return await compressAndConvertImage(file);
+    } catch (err) {
+      console.error("Error compressing image:", err);
+      alert("Erreur lors de la lecture de l'image. Veuillez réessayer.");
+      throw err;
+    }
+  }
+  
+  const urlValue = urlInput ? urlInput.value.trim() : "";
+  return urlValue;
+}
+
+/* ==========================================================================
+   Form Submissions Handlers & CRUD Logic
+   ========================================================================== */
+function initFormSubmissions() {
+  // Action Form
+  document.getElementById("form-action").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("action-edit-id").value;
+    const title = document.getElementById("action-title-input").value.trim();
+    const date = document.getElementById("action-date-input").value;
+    const partners = document.getElementById("action-partners-input").value.trim();
+    const description = document.getElementById("action-desc-input").value.trim();
+
+    if (currentActionImages.length === 0) {
+      alert("Veuillez sélectionner au moins une image locale ou coller une URL d'image.");
+      return;
+    }
+
+    let actions = JciData.getActions() || [];
+
+    if (id) {
+      // Edit
+      actions = actions.map(a => a.id === id ? { 
+        id, 
+        title, 
+        date, 
+        images: currentActionImages, 
+        image: currentActionImages[0], 
+        partners, 
+        description 
+      } : a);
+    } else {
+      // Add
+      const newId = "action-" + Date.now();
+      actions.push({ 
+        id: newId, 
+        title, 
+        date, 
+        images: currentActionImages, 
+        image: currentActionImages[0], 
+        partners, 
+        description 
+      });
+    }
+
+    JciData.saveActions(actions);
+    closeModal("modal-action");
+    renderAdminActions();
+  });
+
+  // Handle Multiple File Upload for Action Images
+  const actionFileImgInput = document.getElementById("action-image-file");
+  if (actionFileImgInput) {
+    actionFileImgInput.addEventListener("change", async (e) => {
+      const files = e.target.files;
+      if (!files || files.length === 0) return;
+
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const base64 = await compressAndConvertImage(files[i]);
+          currentActionImages.push(base64);
+        } catch (err) {
+          console.error("Error reading file:", err);
+        }
+      }
+      actionFileImgInput.value = "";
+      renderActionImagesPreview();
+    });
+  }
+
+  // Handle Adding URL for Action Images
+  const actionAddUrlBtn = document.getElementById("action-add-image-url-btn");
+  if (actionAddUrlBtn) {
+    actionAddUrlBtn.addEventListener("click", () => {
+      const urlInput = document.getElementById("action-image-input");
+      const urlValue = urlInput ? urlInput.value.trim() : "";
+      if (!urlValue) return;
+
+      currentActionImages.push(urlValue);
+      urlInput.value = "";
+      renderActionImagesPreview();
+    });
+  }
+
+  // Formation Form
+  document.getElementById("form-formation").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("formation-edit-id").value;
+    const title = document.getElementById("formation-title-input").value.trim();
+    const date = document.getElementById("formation-date-input").value;
+    const trainer = document.getElementById("formation-trainer-input").value.trim();
+    const link = document.getElementById("formation-link-input").value.trim();
+    const description = document.getElementById("formation-desc-input").value.trim();
+
+    const fileInput = document.getElementById("formation-image-file");
+    const urlInput = document.getElementById("formation-image-input");
+
+    let image = "";
+    try {
+      image = await getEntityImage(fileInput, urlInput);
+    } catch (err) {
+      return;
+    }
+
+    if (!image) {
+      if (id) {
+        const formations = JciData.getFormations() || [];
+        const existing = formations.find(f => f.id === id);
+        if (existing) image = existing.image;
+      }
+      
+      if (!image) {
+        alert("Veuillez sélectionner une image locale ou coller une URL d'image.");
+        return;
+      }
+    }
+
+    let formations = JciData.getFormations() || [];
+
+    if (id) {
+      formations = formations.map(f => f.id === id ? { id, title, date, image, trainer, link, description } : f);
+    } else {
+      const newId = "form-" + Date.now();
+      formations.push({ id: newId, title, date, image, trainer, link, description });
+    }
+
+    JciData.saveFormations(formations);
+    closeModal("modal-formation");
+    renderAdminFormations();
+  });
+
+  // News Form
+  document.getElementById("form-news").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("news-edit-id").value;
+    const title = document.getElementById("news-title-input").value.trim();
+    const date = document.getElementById("news-date-input").value;
+    const description = document.getElementById("news-desc-input").value.trim();
+
+    const fileInput = document.getElementById("news-image-file");
+    const urlInput = document.getElementById("news-image-input");
+
+    let image = "";
+    try {
+      image = await getEntityImage(fileInput, urlInput);
+    } catch (err) {
+      return;
+    }
+
+    if (!image) {
+      if (id) {
+        const news = JciData.getNews() || [];
+        const existing = news.find(n => n.id === id);
+        if (existing) image = existing.image;
+      }
+      
+      if (!image) {
+        alert("Veuillez sélectionner une image locale ou coller une URL d'image.");
+        return;
+      }
+    }
+
+    let news = JciData.getNews() || [];
+
+    if (id) {
+      news = news.map(n => n.id === id ? { id, title, date, image, description } : n);
+    } else {
+      const newId = "news-" + Date.now();
+      news.push({ id: newId, title, date, image, description });
+    }
+
+    JciData.saveNews(news);
+    closeModal("modal-news");
+    renderAdminNews();
+  });
+
+  // Stats Form
+  document.getElementById("stats-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const members = parseInt(document.getElementById("stat-input-members").value, 10);
+    const targetPublic = parseInt(document.getElementById("stat-input-public").value, 10);
+    const actions = parseInt(document.getElementById("stat-input-actions").value, 10);
+    const years = parseInt(document.getElementById("stat-input-years").value, 10);
+
+    const statsAlert = document.getElementById("stats-alert");
+    
+    JciData.saveStats({ members, targetPublic, actions, years });
+    
+    statsAlert.textContent = "Statistiques mises à jour avec succès !";
+    statsAlert.className = "alert-message alert-success";
+    statsAlert.style.display = "block";
+
+    setTimeout(() => {
+      statsAlert.style.display = "none";
+    }, 4000);
+  });
+
+  // Archive new Year Form
+  document.getElementById("add-year-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const yearInput = document.getElementById("new-mandate-year").value.trim();
+    if (!yearInput) return;
+
+    const bureau = JciData.getBureau() || {};
+    
+    if (bureau[yearInput]) {
+      alert(`La mandature de l'année ${yearInput} existe déjà.`);
+      return;
+    }
+
+    bureau[yearInput] = [];
+    JciData.saveBureau(bureau);
+    
+    // Reset Year selector and view
+    initAdminBureauSection();
+    document.getElementById("admin-bureau-year-select").value = yearInput;
+    renderAdminBureauMembers(yearInput);
+    document.getElementById("add-year-form").reset();
+  });
+
+  // Member Form
+  document.getElementById("form-member").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const select = document.getElementById("admin-bureau-year-select");
+    const year = select.value;
+    if (!year) return;
+
+    const name = document.getElementById("member-name-input").value.trim();
+    const role = document.getElementById("member-role-input").value.trim();
+
+    const fileInput = document.getElementById("member-image-file");
+    const urlInput = document.getElementById("member-image-input");
+
+    let image = "";
+    try {
+      image = await getEntityImage(fileInput, urlInput);
+    } catch (err) {
+      return;
+    }
+
+    if (!image) {
+      alert("Veuillez sélectionner une image locale ou coller une URL d'image.");
+      return;
+    }
+
+    const bureau = JciData.getBureau() || {};
+    if (!bureau[year]) {
+      bureau[year] = [];
+    }
+
+    bureau[year].push({ name, role, image });
+    JciData.saveBureau(bureau);
+    
+    closeModal("modal-member");
+    renderAdminBureauMembers(year);
+  });
+
+  // Partner Form
+  document.getElementById("form-partner").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = document.getElementById("partner-name-input").value.trim();
+    const link = document.getElementById("partner-link-input").value.trim();
+
+    const fileInput = document.getElementById("partner-logo-file");
+    const urlInput = document.getElementById("partner-logo-input");
+
+    let logo = "";
+    try {
+      logo = await getEntityImage(fileInput, urlInput);
+    } catch (err) {
+      return;
+    }
+
+    if (!logo) {
+      alert("Veuillez sélectionner un logo image ou saisir un texte/emoji.");
+      return;
+    }
+
+    const partners = JciData.getPartners() || [];
+    const newId = "partner-" + Date.now();
+
+    partners.push({ id: newId, name, logo, link: link || "#" });
+    JciData.savePartners(partners);
+
+    closeModal("modal-partner");
+    renderAdminPartners();
+  });
+}
+
+/* ==========================================================================
+   Modal Dialog Windows Control
+   ========================================================================== */
+window.closeModal = function(modalId) {
+  document.getElementById(modalId).classList.remove("active");
+};

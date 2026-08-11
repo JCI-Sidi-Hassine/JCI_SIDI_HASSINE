@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration - JCI Sidi Hassine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+  <!-- ==========================================
+       1. LOGIN SECTION (VISIBLE BY DEFAULT)
+       ========================================== -->
+  <div class="login-wrapper" id="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <img src="image/logo.png" alt="JCI Sidi Hassine Logo" class="logo-icon">
+        </div>
+        <h3>Espace Administrateur</h3>
+        <p>Connectez-vous pour gérer les contenus du site.</p>
+      </div>
+
+      <div id="login-alert" class="alert-message alert-danger"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username" class="form-label">Identifiant</label>
+          <input type="text" id="username" class="form-control" placeholder="Entrez votre identifiant" required>
+        </div>
+        <div class="form-group">
+          <label for="password" class="form-label">Mot de passe</label>
+          <input type="password" id="password" class="form-control" placeholder="Entrez votre mot de passe" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Se connecter</button>
+      </form>
+      
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="index.html" style="font-size: 0.85rem; color: var(--blue); font-weight: 600;">&larr; Retour au site public</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       2. DASHBOARD CONTAINER (HIDDEN BY DEFAULT)
+       ========================================== -->
+  <div id="dashboard-wrapper" style="display: none; flex-direction: column; min-height: 100vh;">
+    
+    <!-- Admin Top Navbar -->
+    <header class="admin-header">
+      <div class="logo admin-logo">
+        <img src="image/logo.png" alt="JCI Sidi Hassine Logo" class="logo-icon">
+        <div class="logo-text">
+          <span class="jci-sub" style="color: var(--turquoise);">Console de Gestion</span>
+        </div>
+      </div>
+      
+      <div class="admin-user-info">
+        <span class="admin-user-badge">Administrateur (2026)</span>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" style="border-color: var(--white); color: var(--white);">Déconnexion</button>
+      </div>
+    </header>
+
+    <!-- Admin Dashboard Main Layout -->
+    <div class="admin-dashboard-container">
+      
+      <!-- Sidebar Menu -->
+      <aside class="admin-sidebar">
+        <ul class="admin-menu-list">
+          <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link active" data-target="section-actions">
+              <span>Nos Actions</span>
+            </a>
+          </li>
+          <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link" data-target="section-formations">
+              <span>Formations & Actus</span>
+            </a>
+          </li>
+          <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link" data-target="section-bureau">
+              <span>Bureau Exécutif</span>
+            </a>
+          </li>
+          <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link" data-target="section-stats">
+              <span>Chiffres Clés</span>
+            </a>
+          </li>
+          <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link" data-target="section-partenaires">
+              <span>Partenaires</span>
+            </a>
+          </li>
+        </ul>
+        
+        <div style="margin-top: auto; padding: 0 2rem;">
+          <a href="index.html" class="btn btn-outline btn-sm" style="width: 100%; text-align: center;">Voir le site &rarr;</a>
+        </div>
+      </aside>
+
+      <!-- Main Panel Space -->
+      <main class="admin-main-content">
+
+        <!-- ==========================================
+             A. NOS ACTIONS SECTION
+             ========================================== -->
+        <section id="section-actions" class="admin-section active">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer les Actions</h2>
+            <button class="btn btn-primary" onclick="openActionModal()">+ Ajouter une Action</button>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Titre de l'action</th>
+                  <th>Date</th>
+                  <th>Partenaires</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-actions-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             B. FORMATIONS & ACTUALITÉS SECTION
+             ========================================== -->
+        <section id="section-formations" class="admin-section">
+          
+          <!-- Formations block -->
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer les Formations</h2>
+            <button class="btn btn-primary" onclick="openFormationModal()">+ Ajouter une Formation</button>
+          </div>
+          <div class="admin-table-wrapper" style="margin-bottom: 3rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Titre de la formation</th>
+                  <th>Date</th>
+                  <th>Formateur</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-formations-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- News block -->
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer les Actualités</h2>
+            <button class="btn btn-primary" onclick="openNewsModal()">+ Ajouter une Actualité</button>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Titre de l'actualité</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-news-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             C. BUREAU EXÉCUTIF ARCHIVES SECTION
+             ========================================== -->
+        <section id="section-bureau" class="admin-section">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer le Bureau Exécutif</h2>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <!-- Add new Year form -->
+              <form id="add-year-form" style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="number" id="new-mandate-year" class="form-control" placeholder="Nouvelle Année Ex: 2027" style="width: 180px; padding: 0.5rem;" required min="2000" max="2100">
+                <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.6rem 1rem;">+ Année</button>
+              </form>
+              
+              <button class="btn btn-primary" onclick="openMemberModal()">+ Ajouter un Membre</button>
+            </div>
+          </div>
+
+          <div class="admin-card" style="display: flex; align-items: center; gap: 1.5rem;">
+            <span class="archive-label">Mandature à administrer :</span>
+            <select id="admin-bureau-year-select" class="archive-select" style="min-width: 150px;">
+              <!-- Loaded dynamically via admin.js -->
+            </select>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Nom Complet</th>
+                  <th>Poste / Position</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bureau-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             D. CHIFFRES CLÉS SECTION
+             ========================================== -->
+        <section id="section-stats" class="admin-section">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Chiffres Clés (Page d'accueil)</h2>
+          </div>
+          
+          <div class="admin-card">
+            <form id="stats-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stat-input-members" class="form-label">Nombre d'effectif (membres actifs)</label>
+                  <input type="number" id="stat-input-members" class="form-control" required min="0">
+                </div>
+                <div class="form-group">
+                  <label for="stat-input-public" class="form-label">Public cible touché (personnes impactées)</label>
+                  <input type="number" id="stat-input-public" class="form-control" required min="0">
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stat-input-actions" class="form-label">Nombre d'actions réalisées</label>
+                  <input type="number" id="stat-input-actions" class="form-control" required min="0">
+                </div>
+                <div class="form-group">
+                  <label for="stat-input-years" class="form-label">Nombre d'années d'existence</label>
+                  <input type="number" id="stat-input-years" class="form-control" required min="0">
+                </div>
+              </div>
+              
+              <div id="stats-alert" class="alert-message"></div>
+              
+              <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Mettre à jour les statistiques</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             E. PARTENAIRES SECTION
+             ========================================== -->
+        <section id="section-partenaires" class="admin-section">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer les Partenaires</h2>
+            <button class="btn btn-primary" onclick="openPartnerModal()">+ Ajouter un Partenaire</button>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Logo/Emoji</th>
+                  <th>Nom du Partenaire</th>
+                  <th>Lien de redirection</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-partners-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: ACTION ADD/EDIT
+       ========================================== -->
+  <div class="modal" id="modal-action">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-action-title">Ajouter une Action</h3>
+        <button class="modal-close" onclick="closeModal('modal-action')">&times;</button>
+      </div>
+      <form id="form-action">
+        <input type="hidden" id="action-edit-id">
+        <div class="form-group">
+          <label for="action-title-input" class="form-label">Titre de l'action *</label>
+          <input type="text" id="action-title-input" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="action-date-input" class="form-label">Date *</label>
+            <input type="date" id="action-date-input" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="action-partners-input" class="form-label">Partenaires liés (Séparés par des virgules) *</label>
+            <input type="text" id="action-partners-input" class="form-control" placeholder="Municipalité de Sidi Hassine, Sponsor..." required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Images de l'action (Sélectionnez plusieurs fichiers ou ajoutez des URLs) *</label>
+          <input type="file" id="action-image-file" class="form-control" accept="image/*" multiple style="margin-bottom: 0.5rem;">
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="url" id="action-image-input" class="form-control" placeholder="Ou coller l'URL d'une image...">
+            <button type="button" id="action-add-image-url-btn" class="btn btn-secondary btn-sm" style="padding: 0 1rem; border-radius: var(--border-radius-sm); white-space: nowrap;">+ Ajouter URL</button>
+          </div>
+          <!-- Container de prévisualisation -->
+          <div id="action-images-preview" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1rem;"></div>
+        </div>
+        <div class="form-group">
+          <label for="action-desc-input" class="form-label">Description détaillée *</label>
+          <textarea id="action-desc-input" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: FORMATION ADD/EDIT
+       ========================================== -->
+  <div class="modal" id="modal-formation">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-formation-title">Ajouter une Formation</h3>
+        <button class="modal-close" onclick="closeModal('modal-formation')">&times;</button>
+      </div>
+      <form id="form-formation">
+        <input type="hidden" id="formation-edit-id">
+        <div class="form-group">
+          <label for="formation-title-input" class="form-label">Titre de la formation *</label>
+          <input type="text" id="formation-title-input" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formation-date-input" class="form-label">Date *</label>
+            <input type="date" id="formation-date-input" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Image de la formation (Télécharger du PC ou coller l'URL) *</label>
+            <input type="file" id="formation-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
+            <input type="url" id="formation-image-input" class="form-control" placeholder="Ou coller l'URL d'une image...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="formation-trainer-input" class="form-label">Nom du formateur *</label>
+            <input type="text" id="formation-trainer-input" class="form-control" placeholder="Ex: Marwen Chikh" required>
+          </div>
+          <div class="form-group">
+            <label for="formation-link-input" class="form-label">Lien d'inscription (Google Forms / Typeform) *</label>
+            <input type="url" id="formation-link-input" class="form-control" placeholder="https://docs.google.com/forms/..." required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="formation-desc-input" class="form-label">Description synthétique *</label>
+          <textarea id="formation-desc-input" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: NEWS ADD/EDIT
+       ========================================== -->
+  <div class="modal" id="modal-news">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-news-title">Ajouter une Actualité</h3>
+        <button class="modal-close" onclick="closeModal('modal-news')">&times;</button>
+      </div>
+      <form id="form-news">
+        <input type="hidden" id="news-edit-id">
+        <div class="form-group">
+          <label for="news-title-input" class="form-label">Titre de l'actualité *</label>
+          <input type="text" id="news-title-input" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="news-date-input" class="form-label">Date de publication *</label>
+            <input type="date" id="news-date-input" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Image de l'actualité (Télécharger du PC ou coller l'URL) *</label>
+            <input type="file" id="news-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
+            <input type="url" id="news-image-input" class="form-control" placeholder="Ou coller l'URL d'une image...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="news-desc-input" class="form-label">Corps de l'actualité *</label>
+          <textarea id="news-desc-input" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: MEMBER ADD
+       ========================================== -->
+  <div class="modal" id="modal-member">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Ajouter un Membre de Bureau</h3>
+        <button class="modal-close" onclick="closeModal('modal-member')">&times;</button>
+      </div>
+      <form id="form-member">
+        <div class="form-group">
+          <label for="member-name-input" class="form-label">Nom Complet *</label>
+          <input type="text" id="member-name-input" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="member-role-input" class="form-label">Poste / Rôle (Ex: Président, Trésorier) *</label>
+          <input type="text" id="member-role-input" class="form-control" placeholder="Ex: Vice-Président Formation" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo de profil (Télécharger du PC ou coller l'URL) *</label>
+          <input type="file" id="member-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
+          <input type="url" id="member-image-input" class="form-control" placeholder="Ou coller l'URL d'une photo...">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Ajouter le membre</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: PARTNER ADD
+       ========================================== -->
+  <div class="modal" id="modal-partner">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Ajouter un Partenaire</h3>
+        <button class="modal-close" onclick="closeModal('modal-partner')">&times;</button>
+      </div>
+      <form id="form-partner">
+        <div class="form-group">
+          <label for="partner-name-input" class="form-label">Nom du Partenaire *</label>
+          <input type="text" id="partner-name-input" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Logo du Partenaire (Télécharger du PC ou coller l'URL/emoji) *</label>
+            <input type="file" id="partner-logo-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
+            <input type="text" id="partner-logo-input" class="form-control" placeholder="Ou coller l'URL/emoji...">
+          </div>
+          <div class="form-group">
+            <label for="partner-link-input" class="form-label">Lien vers le site officiel</label>
+            <input type="url" id="partner-link-input" class="form-control" placeholder="https://partenaire.com">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Ajouter le partenaire</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Include Data and Admin logic -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
