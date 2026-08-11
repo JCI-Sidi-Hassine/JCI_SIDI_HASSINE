@@ -373,23 +373,80 @@ function initBureauSection() {
       return;
     }
 
-    members.forEach(member => {
-      const card = document.createElement("div");
-      card.className = "bureau-card";
-      
-      const imgUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+    // Role priority mapping for sorting
+    const getRolePriority = (role) => {
+      const r = role.toLowerCase();
+      if (r.includes("ppi") || r.includes("past") || r.includes("ancien")) return 1;
+      if (r.includes("président") || r.includes("présidente")) return 2;
+      if (r.includes("c.j") || r.includes("cj") || r.includes("conseill") || r.includes("juridique")) return 3;
+      if (r.includes("relations") || r.includes("vppre")) return 4;
+      if (r.includes("trésor")) return 5;
+      if (r.includes("secrétaire") || r.includes("secretaire")) return 6;
+      if (r.includes("formation") || r.includes("vpfd") || r.includes("développement")) return 7;
+      return 8;
+    };
 
-      card.innerHTML = `
-        <div class="bureau-img-wrapper">
-          <img src="${imgUrl}" alt="${member.name}" class="bureau-img" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'">
-        </div>
-        <div class="bureau-info">
-          <h4 class="bureau-name">${member.name}</h4>
-          <span class="bureau-role">${member.role}</span>
+    // Sort members
+    const sortedMembers = [...members].sort((a, b) => getRolePriority(a.role) - getRolePriority(b.role));
+
+    // Grouping
+    const topRowMembers = sortedMembers.filter(m => getRolePriority(m.role) <= 3);
+    const bottomRowMembers = sortedMembers.filter(m => getRolePriority(m.role) > 3);
+
+    let htmlContent = "";
+
+    // 1. Top Row (PPI, President, CJ)
+    if (topRowMembers.length > 0) {
+      htmlContent += `
+        <div class="bureau-row-container top-row">
+          ${topRowMembers.map(member => {
+            const imgUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+            return `
+              <div class="bureau-card">
+                <div class="bureau-img-wrapper">
+                  <img src="${imgUrl}" alt="${member.name}" class="bureau-img" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'">
+                </div>
+                <div class="bureau-info">
+                  <h4 class="bureau-name">${member.name}</h4>
+                  <span class="bureau-role">${member.role}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
-      grid.appendChild(card);
-    });
+    }
+
+    // 2. Bottom Row (VPs, Treasurer, Secretary General)
+    if (bottomRowMembers.length > 0) {
+      htmlContent += `
+        <div class="bureau-row-container bottom-row">
+          ${bottomRowMembers.map(member => {
+            const imgUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+            return `
+              <div class="bureau-card">
+                <div class="bureau-img-wrapper">
+                  <img src="${imgUrl}" alt="${member.name}" class="bureau-img" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'">
+                </div>
+                <div class="bureau-info">
+                  <h4 class="bureau-name">${member.name}</h4>
+                  <span class="bureau-role">${member.role}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 3. JCI Sidi Hassine Logo at the bottom of the section
+    htmlContent += `
+      <div class="bureau-footer-logo">
+        <img src="image/logo.png" alt="JCI Sidi Hassine Logo">
+      </div>
+    `;
+
+    grid.innerHTML = htmlContent;
   };
 
   // Render default (latest year)

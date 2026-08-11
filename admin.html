@@ -416,7 +416,7 @@
   <div class="modal" id="modal-member">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">Ajouter un Membre de Bureau</h3>
+        <h3 class="modal-title" id="member-modal-title">Ajouter un Membre de Bureau</h3>
         <button class="modal-close" onclick="closeModal('modal-member')">&times;</button>
       </div>
       <form id="form-member">
@@ -433,7 +433,7 @@
           <input type="file" id="member-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
           <input type="url" id="member-image-input" class="form-control" placeholder="Ou coller l'URL d'une photo...">
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Ajouter le membre</button>
+        <button type="submit" id="member-modal-submit" class="btn btn-primary" style="width: 100%;">Ajouter le membre</button>
       </form>
     </div>
   </div>

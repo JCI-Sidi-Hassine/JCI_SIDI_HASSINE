@@ -412,6 +412,7 @@ function renderAdminBureauMembers(year) {
       <td><span class="admin-user-badge" style="background-color: rgba(43,168,224,0.1); color: var(--blue); border: none;">${member.role}</span></td>
       <td>
         <div class="admin-actions">
+          <button class="btn-icon btn-icon-edit" onclick="editBureauMember(${index})" title="Modifier">✏️</button>
           <button class="btn-icon btn-icon-delete" onclick="deleteBureauMember(${index})" title="Supprimer">🗑️</button>
         </div>
       </td>
@@ -420,13 +421,44 @@ function renderAdminBureauMembers(year) {
   });
 }
 
+// Keep track of editing member index
+window.editingMemberIndex = null;
+
 window.openMemberModal = function() {
   const select = document.getElementById("admin-bureau-year-select");
   if (!select || !select.value) {
     alert("Veuillez d'abord créer ou sélectionner une mandature.");
     return;
   }
+  
+  window.editingMemberIndex = null;
   document.getElementById("form-member").reset();
+  
+  document.getElementById("member-modal-title").textContent = "Ajouter un Membre de Bureau";
+  document.getElementById("member-modal-submit").textContent = "Ajouter le membre";
+  
+  document.getElementById("modal-member").classList.add("active");
+};
+
+window.editBureauMember = function(index) {
+  const select = document.getElementById("admin-bureau-year-select");
+  const year = select.value;
+  if (!year) return;
+
+  const bureau = JciData.getBureau() || {};
+  const member = bureau[year][index];
+  if (!member) return;
+
+  window.editingMemberIndex = index;
+
+  document.getElementById("member-name-input").value = member.name;
+  document.getElementById("member-role-input").value = member.role;
+  document.getElementById("member-image-input").value = member.image || "";
+  document.getElementById("member-image-file").value = ""; 
+
+  document.getElementById("member-modal-title").textContent = "Modifier un Membre de Bureau";
+  document.getElementById("member-modal-submit").textContent = "Enregistrer les modifications";
+
   document.getElementById("modal-member").classList.add("active");
 };
 
@@ -808,11 +840,20 @@ function initFormSubmissions() {
     const fileInput = document.getElementById("member-image-file");
     const urlInput = document.getElementById("member-image-input");
 
+    const bureau = JciData.getBureau() || {};
+    const existingMember = (window.editingMemberIndex !== null && window.editingMemberIndex !== undefined) ? bureau[year][window.editingMemberIndex] : null;
+
     let image = "";
-    try {
-      image = await getEntityImage(fileInput, urlInput);
-    } catch (err) {
-      return;
+    
+    // If editing and no new image is provided, reuse the existing image
+    if (existingMember && !fileInput.files[0] && !urlInput.value.trim()) {
+      image = existingMember.image;
+    } else {
+      try {
+        image = await getEntityImage(fileInput, urlInput);
+      } catch (err) {
+        return;
+      }
     }
 
     if (!image) {
@@ -820,12 +861,17 @@ function initFormSubmissions() {
       return;
     }
 
-    const bureau = JciData.getBureau() || {};
-    if (!bureau[year]) {
-      bureau[year] = [];
+    if (window.editingMemberIndex !== null && window.editingMemberIndex !== undefined) {
+      // Edit existing member
+      bureau[year][window.editingMemberIndex] = { name, role, image };
+    } else {
+      // Add new member
+      if (!bureau[year]) {
+        bureau[year] = [];
+      }
+      bureau[year].push({ name, role, image });
     }
-
-    bureau[year].push({ name, role, image });
+    
     JciData.saveBureau(bureau);
     
     closeModal("modal-member");

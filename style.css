@@ -917,10 +917,27 @@ section {
 }
 
 .bureau-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rem;
+  width: 100%;
+}
+
+.bureau-row-container {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.bureau-row-container.top-row {
+  max-width: 900px;
+}
+
+.bureau-row-container.bottom-row {
+  max-width: 1100px;
 }
 
 .bureau-card {
@@ -931,6 +948,9 @@ section {
   border: 1px solid rgba(226, 232, 240, 0.6);
   text-align: center;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
 }
 
 .bureau-card:hover {
@@ -960,11 +980,17 @@ section {
 
 .bureau-info {
   padding: 1.25rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .bureau-name {
   font-size: 1.15rem;
   margin-bottom: 0.25rem;
+  color: var(--navy);
+  font-weight: 700;
 }
 
 .bureau-role {
@@ -973,6 +999,21 @@ section {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+}
+
+.bureau-footer-logo {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.bureau-footer-logo img {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+  opacity: 0.9;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
 }
 
 /* ==========================================================================
@@ -1708,10 +1749,14 @@ textarea.form-control {
   .stats-grid {
     grid-template-columns: 1fr;
   }
-  .bureau-grid {
-    grid-template-columns: 1fr;
+  .bureau-row-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+  .bureau-card {
+    width: 100%;
     max-width: 300px;
-    margin: 0 auto;
   }
   .formation-card {
     flex-direction: column;
