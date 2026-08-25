@@ -1009,7 +1009,7 @@ section {
 
 .bureau-role {
   font-size: 0.85rem;
-  color: var(--warning); /* JCI Orange/Warning color */
+  color: var(--blue);
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.2px;
@@ -1022,7 +1022,7 @@ section {
 }
 
 .bureau-card:hover .bureau-role {
-  color: var(--blue);
+  color: var(--turquoise);
   background-color: transparent;
 }
 
