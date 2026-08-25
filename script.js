@@ -297,40 +297,6 @@ function renderFormationsAndNews() {
     }
   }
 
-  // 2. Render News/Actualités
-  const newsList = document.getElementById("news-list");
-  if (newsList) {
-    const news = JciData.getNews();
-    newsList.innerHTML = "";
-
-    if (!news || news.length === 0) {
-      newsList.innerHTML = `<p style="color: var(--text-muted);">Aucune actualité publiée pour le moment.</p>`;
-    } else {
-      const formatDateShort = (dateStr) => {
-        const d = new Date(dateStr);
-        return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-      };
-
-      news.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "news-card";
-
-        const imgUrl = item.image || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600";
-
-        card.innerHTML = `
-          <div class="news-img-wrapper">
-            <img src="${imgUrl}" alt="${item.title}" class="news-img" onerror="this.src='https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600'">
-          </div>
-          <div class="news-body">
-            <div class="news-date">${formatDateShort(item.date)}</div>
-            <h4 class="news-card-title">${item.title}</h4>
-            <p class="news-desc">${item.description}</p>
-          </div>
-        `;
-        newsList.appendChild(card);
-      });
-    }
-  }
 }
 
 /* ==========================================================================

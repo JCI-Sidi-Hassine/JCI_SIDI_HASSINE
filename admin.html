@@ -74,7 +74,7 @@
           </li>
           <li class="admin-menu-item">
             <a href="#" class="admin-menu-link" data-target="section-formations">
-              <span>Formations & Actus</span>
+              <span>Formations</span>
             </a>
           </li>
           <li class="admin-menu-item">
@@ -155,27 +155,6 @@
                 </tr>
               </thead>
               <tbody id="admin-formations-tbody">
-                <!-- Loaded dynamically via admin.js -->
-              </tbody>
-            </table>
-          </div>
-
-          <!-- News block -->
-          <div class="admin-section-header">
-            <h2 class="admin-section-title">Gérer les Actualités</h2>
-            <button class="btn btn-primary" onclick="openNewsModal()">+ Ajouter une Actualité</button>
-          </div>
-          <div class="admin-table-wrapper">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Image</th>
-                  <th>Titre de l'actualité</th>
-                  <th>Date</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="admin-news-tbody">
                 <!-- Loaded dynamically via admin.js -->
               </tbody>
             </table>
@@ -421,40 +400,7 @@
     </div>
   </div>
 
-  <!-- ==========================================
-       MODAL: NEWS ADD/EDIT
-       ========================================== -->
-  <div class="modal" id="modal-news">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modal-news-title">Ajouter une Actualité</h3>
-        <button class="modal-close" onclick="closeModal('modal-news')">&times;</button>
-      </div>
-      <form id="form-news">
-        <input type="hidden" id="news-edit-id">
-        <div class="form-group">
-          <label for="news-title-input" class="form-label">Titre de l'actualité *</label>
-          <input type="text" id="news-title-input" class="form-control" required>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="news-date-input" class="form-label">Date de publication *</label>
-            <input type="date" id="news-date-input" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Image de l'actualité (Télécharger du PC ou coller l'URL) *</label>
-            <input type="file" id="news-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
-            <input type="url" id="news-image-input" class="form-control" placeholder="Ou coller l'URL d'une image...">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="news-desc-input" class="form-label">Corps de l'actualité *</label>
-          <textarea id="news-desc-input" class="form-control" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
-      </form>
-    </div>
-  </div>
+
 
   <!-- ==========================================
        MODAL: MEMBER ADD

@@ -137,7 +137,6 @@ function initDashboardTabs() {
 function loadDashboardData() {
   renderAdminActions();
   renderAdminFormations();
-  renderAdminNews();
   renderAdminStats();
   initAdminBureauSection();
   initAdminBureauDirecteurSection();
@@ -287,69 +286,7 @@ window.deleteFormation = function(id) {
   }
 };
 
-// News CRUD helpers
-function renderAdminNews() {
-  const tbody = document.getElementById("admin-news-tbody");
-  if (!tbody) return;
 
-  const news = JciData.getNews() || [];
-  tbody.innerHTML = "";
-
-  if (news.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucune actualité enregistrée.</td></tr>`;
-    return;
-  }
-
-  news.forEach(item => {
-    const tr = document.createElement("tr");
-    const imgUrl = item.image || "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600";
-
-    tr.innerHTML = `
-      <td><img src="${imgUrl}" alt="${item.title}" onerror="this.src='https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600'"></td>
-      <td style="font-weight: 600; color: var(--navy);">${item.title}</td>
-      <td>${item.date}</td>
-      <td>
-        <div class="admin-actions">
-          <button class="btn-icon btn-icon-edit" onclick="editNews('${item.id}')" title="Modifier">✏️</button>
-          <button class="btn-icon btn-icon-delete" onclick="deleteNews('${item.id}')" title="Supprimer">🗑️</button>
-        </div>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-window.openNewsModal = function() {
-  document.getElementById("form-news").reset();
-  document.getElementById("news-edit-id").value = "";
-  document.getElementById("modal-news-title").textContent = "Ajouter une Actualité";
-  document.getElementById("modal-news").classList.add("active");
-};
-
-window.editNews = function(id) {
-  const newsList = JciData.getNews();
-  const news = newsList.find(n => n.id === id);
-  if (!news) return;
-
-  document.getElementById("news-edit-id").value = news.id;
-  document.getElementById("news-title-input").value = news.title;
-  document.getElementById("news-date-input").value = news.date;
-  // If image is a local upload (Base64), do not show it in the URL input
-  document.getElementById("news-image-input").value = news.image.startsWith("data:") ? "" : news.image;
-  document.getElementById("news-desc-input").value = news.description;
-
-  document.getElementById("modal-news-title").textContent = "Modifier l'actualité";
-  document.getElementById("modal-news").classList.add("active");
-};
-
-window.deleteNews = function(id) {
-  if (confirm("Êtes-vous sûr de vouloir supprimer cette actualité ?")) {
-    let news = JciData.getNews() || [];
-    news = news.filter(n => n.id !== id);
-    JciData.saveNews(news);
-    renderAdminNews();
-  }
-};
 
 /* ==========================================================================
    C. Bureau Exécutif (Archivage System)
@@ -868,50 +805,7 @@ function initFormSubmissions() {
     renderAdminFormations();
   });
 
-  // News Form
-  document.getElementById("form-news").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const id = document.getElementById("news-edit-id").value;
-    const title = document.getElementById("news-title-input").value.trim();
-    const date = document.getElementById("news-date-input").value;
-    const description = document.getElementById("news-desc-input").value.trim();
 
-    const fileInput = document.getElementById("news-image-file");
-    const urlInput = document.getElementById("news-image-input");
-
-    let image = "";
-    try {
-      image = await getEntityImage(fileInput, urlInput);
-    } catch (err) {
-      return;
-    }
-
-    if (!image) {
-      if (id) {
-        const news = JciData.getNews() || [];
-        const existing = news.find(n => n.id === id);
-        if (existing) image = existing.image;
-      }
-      
-      if (!image) {
-        alert("Veuillez sélectionner une image locale ou coller une URL d'image.");
-        return;
-      }
-    }
-
-    let news = JciData.getNews() || [];
-
-    if (id) {
-      news = news.map(n => n.id === id ? { id, title, date, image, description } : n);
-    } else {
-      const newId = "news-" + Date.now();
-      news.push({ id: newId, title, date, image, description });
-    }
-
-    JciData.saveNews(news);
-    closeModal("modal-news");
-    renderAdminNews();
-  });
 
   // Stats Form
   document.getElementById("stats-form").addEventListener("submit", (e) => {
