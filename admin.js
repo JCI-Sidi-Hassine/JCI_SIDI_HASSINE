@@ -140,6 +140,7 @@ function loadDashboardData() {
   renderAdminNews();
   renderAdminStats();
   initAdminBureauSection();
+  initAdminBureauDirecteurSection();
   renderAdminPartners();
 }
 
@@ -421,7 +422,8 @@ function renderAdminBureauMembers(year) {
   });
 }
 
-// Keep track of editing member index
+// Keep track of editing member type and index
+window.editingMemberType = "executif";
 window.editingMemberIndex = null;
 
 window.openMemberModal = function() {
@@ -431,6 +433,7 @@ window.openMemberModal = function() {
     return;
   }
   
+  window.editingMemberType = "executif";
   window.editingMemberIndex = null;
   document.getElementById("form-member").reset();
   
@@ -449,6 +452,7 @@ window.editBureauMember = function(index) {
   const member = bureau[year][index];
   if (!member) return;
 
+  window.editingMemberType = "executif";
   window.editingMemberIndex = index;
 
   document.getElementById("member-name-input").value = member.name;
@@ -473,6 +477,132 @@ window.deleteBureauMember = function(index) {
       bureau[year].splice(index, 1);
       JciData.saveBureau(bureau);
       renderAdminBureauMembers(year);
+    }
+  }
+};
+
+/* ==========================================================================
+   C2. Bureau Directeur (Archivage System)
+   ========================================================================== */
+function initAdminBureauDirecteurSection() {
+  const select = document.getElementById("admin-bureau-directeur-year-select");
+  if (!select) return;
+
+  const bureau = JciData.getBureauDirecteur() || {};
+  select.innerHTML = "";
+
+  const years = Object.keys(bureau).sort((a, b) => b - a);
+
+  if (years.length === 0) {
+    select.innerHTML = `<option value="">N/A</option>`;
+    renderAdminBureauDirecteurMembers("");
+    return;
+  }
+
+  years.forEach(year => {
+    const opt = document.createElement("option");
+    opt.value = year;
+    opt.textContent = year;
+    select.appendChild(opt);
+  });
+
+  // Render first year
+  renderAdminBureauDirecteurMembers(years[0]);
+
+  // Listen to select
+  select.onchange = (e) => {
+    renderAdminBureauDirecteurMembers(e.target.value);
+  };
+}
+
+function renderAdminBureauDirecteurMembers(year) {
+  const tbody = document.getElementById("admin-bureau-directeur-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = "";
+
+  if (!year) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucune mandature.</td></tr>`;
+    return;
+  }
+
+  const bureau = JciData.getBureauDirecteur() || {};
+  const members = bureau[year] || [];
+
+  if (members.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Aucun membre inscrit pour ${year}.</td></tr>`;
+    return;
+  }
+
+  members.forEach((member, index) => {
+    const tr = document.createElement("tr");
+    const photoUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+
+    tr.innerHTML = `
+      <td><img src="${photoUrl}" alt="${member.name}" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'"></td>
+      <td style="font-weight: 600; color: var(--navy);">${member.name}</td>
+      <td><span class="admin-user-badge" style="background-color: rgba(43,168,224,0.1); color: var(--blue); border: none;">${member.role}</span></td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-edit" onclick="editBureauDirecteurMember(${index})" title="Modifier">✏️</button>
+          <button class="btn-icon btn-icon-delete" onclick="deleteBureauDirecteurMember(${index})" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openMemberDirecteurModal = function() {
+  const select = document.getElementById("admin-bureau-directeur-year-select");
+  if (!select || !select.value) {
+    alert("Veuillez d'abord créer ou sélectionner une mandature.");
+    return;
+  }
+  
+  window.editingMemberType = "directeur";
+  window.editingMemberIndex = null;
+  document.getElementById("form-member").reset();
+  
+  document.getElementById("member-modal-title").textContent = "Ajouter un Membre de Bureau Directeur";
+  document.getElementById("member-modal-submit").textContent = "Ajouter le membre";
+  
+  document.getElementById("modal-member").classList.add("active");
+};
+
+window.editBureauDirecteurMember = function(index) {
+  const select = document.getElementById("admin-bureau-directeur-year-select");
+  const year = select.value;
+  if (!year) return;
+
+  const bureau = JciData.getBureauDirecteur() || {};
+  const member = bureau[year][index];
+  if (!member) return;
+
+  window.editingMemberType = "directeur";
+  window.editingMemberIndex = index;
+
+  document.getElementById("member-name-input").value = member.name;
+  document.getElementById("member-role-input").value = member.role;
+  document.getElementById("member-image-input").value = member.image || "";
+  document.getElementById("member-image-file").value = ""; 
+
+  document.getElementById("member-modal-title").textContent = "Modifier un Membre de Bureau Directeur";
+  document.getElementById("member-modal-submit").textContent = "Enregistrer les modifications";
+
+  document.getElementById("modal-member").classList.add("active");
+};
+
+window.deleteBureauDirecteurMember = function(index) {
+  const select = document.getElementById("admin-bureau-directeur-year-select");
+  const year = select.value;
+  if (!year) return;
+
+  if (confirm("Voulez-vous vraiment retirer ce membre de l'équipe ?")) {
+    const bureau = JciData.getBureauDirecteur() || {};
+    if (bureau[year]) {
+      bureau[year].splice(index, 1);
+      JciData.saveBureauDirecteur(bureau);
+      renderAdminBureauDirecteurMembers(year);
     }
   }
 };
@@ -804,7 +934,7 @@ function initFormSubmissions() {
     }, 4000);
   });
 
-  // Archive new Year Form
+  // Archive new Year Form for Bureau Exécutif
   document.getElementById("add-year-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const yearInput = document.getElementById("new-mandate-year").value.trim();
@@ -827,10 +957,35 @@ function initFormSubmissions() {
     document.getElementById("add-year-form").reset();
   });
 
-  // Member Form
+  // Archive new Year Form for Bureau Directeur
+  document.getElementById("add-year-directeur-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const yearInput = document.getElementById("new-mandate-directeur-year").value.trim();
+    if (!yearInput) return;
+
+    const bureau = JciData.getBureauDirecteur() || {};
+    
+    if (bureau[yearInput]) {
+      alert(`La mandature de l'année ${yearInput} existe déjà.`);
+      return;
+    }
+
+    bureau[yearInput] = [];
+    JciData.saveBureauDirecteur(bureau);
+    
+    // Reset Year selector and view
+    initAdminBureauDirecteurSection();
+    document.getElementById("admin-bureau-directeur-year-select").value = yearInput;
+    renderAdminBureauDirecteurMembers(yearInput);
+    document.getElementById("add-year-directeur-form").reset();
+  });
+
+  // Member Form (Reused for both Bureau Exécutif and Bureau Directeur)
   document.getElementById("form-member").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const select = document.getElementById("admin-bureau-year-select");
+    const type = window.editingMemberType || "executif";
+    const selectId = type === "executif" ? "admin-bureau-year-select" : "admin-bureau-directeur-year-select";
+    const select = document.getElementById(selectId);
     const year = select.value;
     if (!year) return;
 
@@ -840,7 +995,11 @@ function initFormSubmissions() {
     const fileInput = document.getElementById("member-image-file");
     const urlInput = document.getElementById("member-image-input");
 
-    const bureau = JciData.getBureau() || {};
+    const getFn = type === "executif" ? JciData.getBureau : JciData.getBureauDirecteur;
+    const saveFn = type === "executif" ? JciData.saveBureau : JciData.saveBureauDirecteur;
+    const renderFn = type === "executif" ? renderAdminBureauMembers : renderAdminBureauDirecteurMembers;
+
+    const bureau = getFn() || {};
     const existingMember = (window.editingMemberIndex !== null && window.editingMemberIndex !== undefined) ? bureau[year][window.editingMemberIndex] : null;
 
     let image = "";
@@ -872,10 +1031,10 @@ function initFormSubmissions() {
       bureau[year].push({ name, role, image });
     }
     
-    JciData.saveBureau(bureau);
+    saveFn(bureau);
     
     closeModal("modal-member");
-    renderAdminBureauMembers(year);
+    renderFn(year);
   });
 
   // Partner Form

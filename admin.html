@@ -83,6 +83,11 @@
             </a>
           </li>
           <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link" data-target="section-bureau-directeur">
+              <span>Bureau Directeur</span>
+            </a>
+          </li>
+          <li class="admin-menu-item">
             <a href="#" class="admin-menu-link" data-target="section-stats">
               <span>Chiffres Clés</span>
             </a>
@@ -212,6 +217,47 @@
                 </tr>
               </thead>
               <tbody id="admin-bureau-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             C2. GÉRER LE BUREAU DIRECTEUR SECTION
+             ========================================== -->
+        <section id="section-bureau-directeur" class="admin-section">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer le Bureau Directeur</h2>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <!-- Add new Year form -->
+              <form id="add-year-directeur-form" style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="number" id="new-mandate-directeur-year" class="form-control" placeholder="Nouvelle Année Ex: 2027" style="width: 180px; padding: 0.5rem;" required min="2000" max="2100">
+                <button type="submit" class="btn btn-secondary btn-sm" style="padding: 0.6rem 1rem;">+ Année</button>
+              </form>
+              
+              <button class="btn btn-primary" onclick="openMemberDirecteurModal()">+ Ajouter un Membre</button>
+            </div>
+          </div>
+
+          <div class="admin-card" style="display: flex; align-items: center; gap: 1.5rem;">
+            <span class="archive-label">Mandature à administrer :</span>
+            <select id="admin-bureau-directeur-year-select" class="archive-select" style="min-width: 150px;">
+              <!-- Loaded dynamically via admin.js -->
+            </select>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Nom Complet</th>
+                  <th>Poste / Rôle</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bureau-directeur-tbody">
                 <!-- Loaded dynamically via admin.js -->
               </tbody>
             </table>

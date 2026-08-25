@@ -107,6 +107,28 @@ const INITIAL_BUREAU = {
   ]
 };
 
+const INITIAL_BUREAU_DIRECTEUR = {
+  "2026": [
+    { name: "Fakhreddin Ouhichi", role: "Commissaire aux comptes", image: "image/fakhreddin_ouhichi_2026.png" },
+    { name: "Yassine Kouki", role: "Commissaire aux comptes", image: "image/yassine_kouki_2026.png" },
+    { name: "Shaima Arfaoui", role: "C. Sponsoring et Partenariat", image: "image/shaima_arfaoui_2026.png" },
+    { name: "Eya Bakari", role: "C. Récompenses", image: "image/eya_bakari_2026.png" },
+    { name: "Chaker Boussif", role: "C. SPI", image: "image/chaker_boussif_2026.png" },
+    { name: "Semi Zoghlami", role: "C. Media", image: "image/semi_zoghlami_2026.png" },
+    { name: "Siwar Ammar", role: "C. Logistique", image: "image/siwar_ammar_2026.png" },
+    { name: "Khawla Grira", role: "C. RISE", image: "image/khawla_grira_2026.png" }
+  ],
+  "2025": [
+    { name: "Chawki Mtiri", role: "Commissaire au compte", image: "image/chawki_mtiri_2025.png" },
+    { name: "Mohamed Fathali", role: "Commissaire au compte", image: "image/mohamed_fathali_2025.png" },
+    { name: "Yasmine Selmi", role: "C. JCI Rise", image: "image/yasmine_selmi_2025.png" },
+    { name: "Eya Azouzi", role: "C. SPI", image: "image/eya_azouzi_2025.png" },
+    { name: "Elaa Azouzi", role: "C. Récompenses", image: "image/elaa_azouzi_2025.png" },
+    { name: "Shaima Arfaoui", role: "C. Entrepreneuriat", image: "image/shaima_arfaoui_2025.png" },
+    { name: "Malek Ben Amar", role: "C. Sponsoring et Partenariat", image: "image/malek_ben_amar_2025.png" }
+  ]
+};
+
 const INITIAL_PARTNERS = [
   { id: "partner-1", name: "Municipalité de Sidi Hassine", logo: "🏛️", link: "#" },
   { id: "partner-2", name: "Tunisie Telecom", logo: "📞", link: "#" },
@@ -165,6 +187,9 @@ function initLocalStorage() {
   if (!localStorage.getItem("jci_bureau")) {
     localStorage.setItem("jci_bureau", JSON.stringify(INITIAL_BUREAU));
   }
+  if (!localStorage.getItem("jci_bureau_directeur")) {
+    localStorage.setItem("jci_bureau_directeur", JSON.stringify(INITIAL_BUREAU_DIRECTEUR));
+  }
   if (!localStorage.getItem("jci_partners")) {
     localStorage.setItem("jci_partners", JSON.stringify(INITIAL_PARTNERS));
   }
@@ -200,6 +225,7 @@ async function syncDatabase() {
         if (key === 'formations') localStorage.setItem('jci_formations', JSON.stringify(data));
         if (key === 'news') localStorage.setItem('jci_news', JSON.stringify(data));
         if (key === 'bureau') localStorage.setItem('jci_bureau', JSON.stringify(data));
+        if (key === 'bureau_directeur') localStorage.setItem('jci_bureau_directeur', JSON.stringify(data));
         if (key === 'partners') localStorage.setItem('jci_partners', JSON.stringify(data));
       });
     } else {
@@ -212,6 +238,7 @@ async function syncDatabase() {
         formations: JSON.parse(localStorage.getItem('jci_formations')),
         news: JSON.parse(localStorage.getItem('jci_news')),
         bureau: JSON.parse(localStorage.getItem('jci_bureau')),
+        bureau_directeur: JSON.parse(localStorage.getItem('jci_bureau_directeur')),
         partners: JSON.parse(localStorage.getItem('jci_partners'))
       };
 
@@ -259,6 +286,12 @@ const JciData = {
   saveBureau: (bureau) => {
     localStorage.setItem("jci_bureau", JSON.stringify(bureau));
     saveOnline("bureau", bureau);
+  },
+
+  getBureauDirecteur: () => JSON.parse(localStorage.getItem("jci_bureau_directeur")),
+  saveBureauDirecteur: (bureau_directeur) => {
+    localStorage.setItem("jci_bureau_directeur", JSON.stringify(bureau_directeur));
+    saveOnline("bureau_directeur", bureau_directeur);
   },
 
   getPartners: () => JSON.parse(localStorage.getItem("jci_partners")),

@@ -273,9 +273,34 @@ Et que servir l'humanité est l'œuvre la plus noble d'une vie.</p>
       <div class="bureau-grid" id="bureau-grid">
         <!-- Bureau members loaded dynamically via script.js -->
       </div>
+
+
+
+      <!-- ==========================================
+       BUREAU DIRECTEUR (ARCHIVES)
+       ========================================== -->
+
+      <div class="bureau-header" style="margin-top: 5rem;">
+        <div class="bureau-header-title">
+          <h2>Le Bureau Directeur</h2>
+<p class="section-subtitle">Découvrez les conseillers et commissaires qui pilotent nos commissions et accompagnent nos actions sur le terrain.</p>        </div>
+        <div class="archive-selector-wrapper">
+          <span class="archive-label">Mandature :</span>
+          <select id="bureau-directeur-year-select" class="archive-select">
+            <!-- Years loaded dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <div class="bureau-grid" id="bureau-directeur-grid">
+        <!-- Bureau directeur members loaded dynamically via script.js -->
+      </div>
+
+
+
     </div>
   </section>
-
+ 
   <!-- ==========================================
        NOS PARTENAIRES
        ========================================== -->
@@ -285,8 +310,14 @@ Et que servir l'humanité est l'œuvre la plus noble d'une vie.</p>
         <h2 class="section-title">Nos Partenaires & Sponsors</h2>
         <p class="section-subtitle">Nous remercions chaleureusement les institutions et entreprises qui soutiennent nos projets et rendent possible notre impact sur le terrain.</p>
       </div>
-      <div class="partners-slider" id="partners-grid">
-        <!-- Partners loaded dynamically via script.js -->
+      <div class="partners-carousel-wrapper">
+        <button class="partners-arrow prev-arrow" id="partners-prev" aria-label="Partenaire précédent">&larr;</button>
+        <div class="partners-track-container">
+          <div class="partners-track" id="partners-grid">
+            <!-- Partners loaded dynamically via script.js -->
+          </div>
+        </div>
+        <button class="partners-arrow next-arrow" id="partners-next" aria-label="Partenaire suivant">&rarr;</button>
       </div>
     </div>
   </section>

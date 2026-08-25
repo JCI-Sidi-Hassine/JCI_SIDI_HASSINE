@@ -1019,13 +1019,28 @@ section {
 /* ==========================================================================
    Nos Partenaires
    ========================================================================== */
-.partners-slider {
+.partners-carousel-wrapper {
   display: flex;
-  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 3rem;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  gap: 1.5rem;
   padding: 2rem 0;
+}
+
+.partners-track-container {
+  overflow: hidden;
+  width: 100%;
+  max-width: 724px; /* (220px card * 3) + (20px gap * 2) = 700px. Added 24px buffer */
+  padding: 0.5rem;
+}
+
+.partners-track {
+  display: flex;
+  gap: 20px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  width: max-content;
 }
 
 .partner-logo-box {
@@ -1042,10 +1057,11 @@ section {
   transition: var(--transition);
   text-align: center;
   padding: 1rem;
+  flex-shrink: 0;
 }
 
 .partner-logo-box:hover {
-  transform: scale(1.08);
+  transform: translateY(-4px) scale(1.03);
   box-shadow: var(--shadow-md);
   border-color: var(--blue);
 }
@@ -1060,6 +1076,38 @@ section {
   font-weight: 700;
   color: var(--text-muted);
   margin-top: 0.25rem;
+}
+
+.partners-arrow {
+  background-color: #f1f5f9;
+  color: var(--navy);
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.partners-arrow:hover {
+  background-color: var(--blue);
+  color: var(--white);
+  box-shadow: 0 6px 12px rgba(43, 168, 224, 0.2);
+}
+
+.partners-arrow:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  background-color: #e2e8f0;
+  color: var(--text-muted);
 }
 
 /* ==========================================================================

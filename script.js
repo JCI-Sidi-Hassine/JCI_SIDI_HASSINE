@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderActions();
   renderFormationsAndNews();
   initBureauSection();
+  initBureauDirecteurSection();
   renderPartners();
 });
 
@@ -439,12 +440,119 @@ function initBureauSection() {
       `;
     }
 
-    // 3. JCI Sidi Hassine Logo at the bottom of the section
-    htmlContent += `
-      <div class="bureau-footer-logo">
-        <img src="image/logo.png" alt="JCI Sidi Hassine Logo">
-      </div>
-    `;
+    grid.innerHTML = htmlContent;
+  };
+
+  // Render default (latest year)
+  const defaultYear = years[0];
+  renderMembersForYear(defaultYear);
+
+  // Listen to select changes
+  select.addEventListener("change", (e) => {
+    renderMembersForYear(e.target.value);
+  });
+}
+
+/* ==========================================================================
+   Bureau Directeur & Archivage System
+   ========================================================================== */
+function initBureauDirecteurSection() {
+  const select = document.getElementById("bureau-directeur-year-select");
+  const grid = document.getElementById("bureau-directeur-grid");
+  if (!select || !grid) return;
+
+  const bureauData = JciData.getBureauDirecteur();
+  if (!bureauData) return;
+
+  // Clear select options
+  select.innerHTML = "";
+
+  // Get available years sorted descending
+  const years = Object.keys(bureauData).sort((a, b) => b - a);
+
+  if (years.length === 0) {
+    select.innerHTML = `<option value="">N/A</option>`;
+    grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Aucun membre de bureau directeur enregistré.</p>`;
+    return;
+  }
+
+  // Populate year select
+  years.forEach(year => {
+    const opt = document.createElement("option");
+    opt.value = year;
+    opt.textContent = year;
+    select.appendChild(opt);
+  });
+
+  // Render members helper
+  const renderMembersForYear = (year) => {
+    grid.innerHTML = "";
+    const members = bureauData[year];
+    
+    if (!members || members.length === 0) {
+      grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Aucun membre enregistré pour la mandature ${year}.</p>`;
+      return;
+    }
+
+    // Role priority mapping for sorting
+    const getRolePriority = (role) => {
+      const r = role.toLowerCase();
+      if (r.includes("commissaire aux comptes") || r.includes("commissaire au compte")) return 1;
+      return 2;
+    };
+
+    // Sort members
+    const sortedMembers = [...members].sort((a, b) => getRolePriority(a.role) - getRolePriority(b.role));
+
+    // Grouping
+    const topRowMembers = sortedMembers.filter(m => getRolePriority(m.role) === 1);
+    const bottomRowMembers = sortedMembers.filter(m => getRolePriority(m.role) === 2);
+
+    let htmlContent = "";
+
+    // 1. Top Row (Commissaires)
+    if (topRowMembers.length > 0) {
+      htmlContent += `
+        <div class="bureau-row-container top-row">
+          ${topRowMembers.map(member => {
+            const imgUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+            return `
+              <div class="bureau-card">
+                <div class="bureau-img-wrapper">
+                  <img src="${imgUrl}" alt="${member.name}" class="bureau-img" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'">
+                </div>
+                <div class="bureau-info">
+                  <h4 class="bureau-name">${member.name}</h4>
+                  <span class="bureau-role">${member.role}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 2. Bottom Row (Commissioners/C.)
+    if (bottomRowMembers.length > 0) {
+      htmlContent += `
+        <div class="bureau-row-container bottom-row">
+          ${bottomRowMembers.map(member => {
+            const imgUrl = member.image || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300";
+            return `
+              <div class="bureau-card">
+                <div class="bureau-img-wrapper">
+                  <img src="${imgUrl}" alt="${member.name}" class="bureau-img" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'">
+                </div>
+                <div class="bureau-info">
+                  <h4 class="bureau-name">${member.name}</h4>
+                  <span class="bureau-role">${member.role}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
     grid.innerHTML = htmlContent;
   };
@@ -471,28 +579,179 @@ function renderPartners() {
 
   if (!partners || partners.length === 0) {
     grid.innerHTML = `<p style="text-align: center; color: var(--text-muted);">Aucun partenaire pour le moment.</p>`;
+    // Hide carousel arrows if no partners
+    const wrapper = grid.closest(".partners-carousel-wrapper");
+    if (wrapper) {
+      wrapper.querySelectorAll(".partners-arrow").forEach(btn => btn.style.display = "none");
+    }
     return;
   }
 
+  // Create original elements
   partners.forEach(partner => {
-    const box = document.createElement("a");
-    box.href = partner.link || "#";
-    box.target = partner.link && partner.link !== "#" ? "_blank" : "_self";
-    box.rel = "noopener";
-    box.className = "partner-logo-box";
-
-    // Render image if Base64 or URL, else render emoji text
-    const isImage = partner.logo && (partner.logo.startsWith("data:") || partner.logo.startsWith("http"));
-    const logoHtml = isImage 
-      ? `<img src="${partner.logo}" style="max-width: 100%; max-height: 65px; object-fit: contain; margin-bottom: 0.5rem;" alt="${partner.name}">`
-      : `<div class="partner-logo-icon" style="margin-bottom: 0.25rem;">${partner.logo || "🤝"}</div>`;
-
-    box.innerHTML = `
-      ${logoHtml}
-      <div class="partner-logo-name">${partner.name}</div>
-    `;
+    const box = createPartnerLogoBox(partner);
     grid.appendChild(box);
   });
+
+  // For seamless infinite looping, clone the first 3 items and append them
+  const visibleCount = 3; // Max items visible at a time
+  for (let i = 0; i < Math.min(visibleCount, partners.length); i++) {
+    const clone = createPartnerLogoBox(partners[i]);
+    clone.classList.add("partner-clone");
+    grid.appendChild(clone);
+  }
+
+  // Setup Carousel functionality
+  initPartnersCarousel(partners.length);
+}
+
+function createPartnerLogoBox(partner) {
+  const box = document.createElement("a");
+  box.href = partner.link || "#";
+  box.target = partner.link && partner.link !== "#" ? "_blank" : "_self";
+  box.rel = "noopener";
+  box.className = "partner-logo-box";
+
+  // Render image if Base64 or URL, else render emoji text
+  const isImage = partner.logo && (partner.logo.startsWith("data:") || partner.logo.startsWith("http"));
+  const logoHtml = isImage 
+    ? `<img src="${partner.logo}" style="max-width: 100%; max-height: 65px; object-fit: contain; margin-bottom: 0.5rem;" alt="${partner.name}">`
+    : `<div class="partner-logo-icon" style="margin-bottom: 0.25rem;">${partner.logo || "🤝"}</div>`;
+
+  box.innerHTML = `
+    ${logoHtml}
+    <div class="partner-logo-name">${partner.name}</div>
+  `;
+  return box;
+}
+
+function initPartnersCarousel(originalItemCount) {
+  const prevBtn = document.getElementById("partners-prev");
+  const nextBtn = document.getElementById("partners-next");
+  const grid = document.getElementById("partners-grid");
+  if (!prevBtn || !nextBtn || !grid) return;
+
+  let currentIdx = 0;
+  let autoPlayTimer = null;
+  const slideInterval = 2000; // Shift every 2 seconds
+  
+  // Calculate item width including gap (partner-logo-box is 220px, gap is 20px)
+  const itemWidth = 220;
+  const gap = 20;
+  const step = itemWidth + gap;
+
+  // Function to get visible items count based on parent container width
+  const getVisibleCount = () => {
+    const container = grid.parentElement;
+    if (!container) return 3;
+    const width = container.clientWidth;
+    if (width < 500) return 1;
+    if (width < 720) return 2;
+    return 3;
+  };
+
+  const updateSlider = (smooth = true) => {
+    if (smooth) {
+      grid.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
+    } else {
+      grid.style.transition = 'none';
+    }
+    grid.style.transform = `translateX(-${currentIdx * step}px)`;
+  };
+
+  // Autoplay control functions
+  const startAutoPlay = () => {
+    const visibleCount = getVisibleCount();
+    if (originalItemCount <= visibleCount) return;
+    
+    if (autoPlayTimer) return;
+    autoPlayTimer = setInterval(() => {
+      currentIdx++;
+      updateSlider(true);
+    }, slideInterval);
+  };
+
+  const stopAutoPlay = () => {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+  };
+
+  const resetAutoPlay = () => {
+    stopAutoPlay();
+    startAutoPlay();
+  };
+
+  // Seamless loop adjustment on transition end
+  grid.addEventListener('transitionend', () => {
+    const visibleCount = getVisibleCount();
+    if (currentIdx >= originalItemCount) {
+      // Snap back to start silently
+      currentIdx = 0;
+      updateSlider(false);
+    }
+  });
+
+  // Event Listeners
+  prevBtn.onclick = (e) => {
+    e.preventDefault();
+    const visibleCount = getVisibleCount();
+    if (originalItemCount <= visibleCount) return;
+
+    if (currentIdx <= 0) {
+      // Snap to the end (cloned area) silently
+      currentIdx = originalItemCount;
+      updateSlider(false);
+      // Flush CSS
+      grid.offsetHeight;
+    }
+    currentIdx--;
+    updateSlider(true);
+    resetAutoPlay();
+  };
+
+  nextBtn.onclick = (e) => {
+    e.preventDefault();
+    const visibleCount = getVisibleCount();
+    if (originalItemCount <= visibleCount) return;
+
+    currentIdx++;
+    updateSlider(true);
+    resetAutoPlay();
+  };
+
+  // Pause on hover, resume on leave
+  grid.onmouseenter = stopAutoPlay;
+  grid.onmouseleave = startAutoPlay;
+
+  // Initial Visibility Setup
+  const setupVisibility = () => {
+    const visibleCount = getVisibleCount();
+    if (originalItemCount <= visibleCount) {
+      prevBtn.style.display = "none";
+      nextBtn.style.display = "none";
+      stopAutoPlay();
+      currentIdx = 0;
+      updateSlider(false);
+    } else {
+      prevBtn.style.display = "flex";
+      nextBtn.style.display = "flex";
+      startAutoPlay();
+    }
+  };
+
+  // Listen to window resize
+  window.addEventListener("resize", () => {
+    setupVisibility();
+    updateSlider(false);
+  });
+
+  // Initial run
+  setTimeout(() => {
+    setupVisibility();
+    updateSlider(false);
+  }, 150);
 }
 
 // Initializes interactive controls for all multi-image carousels on action cards
