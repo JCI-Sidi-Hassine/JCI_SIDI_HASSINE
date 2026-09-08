@@ -1069,6 +1069,8 @@ function renderRecompensesForYear(year) {
     catItems.forEach(item => {
       const formattedDate = formatDateRange(item.date);
       const imgSrc = item.image || "image/sabkha.jpg";
+      const isWon = cat.key === "won";
+      const hasMeta = isWon && (item.project || formattedDate);
 
       html += `
         <div class="recompense-card">
@@ -1078,10 +1080,12 @@ function renderRecompensesForYear(year) {
           </div>
           <div class="recompense-body">
             <h4 class="recompense-title">${item.title}</h4>
+            ${hasMeta ? `
             <div class="recompense-meta">
               ${item.project ? `<span class="recompense-project-tag">📌 ${item.project}</span>` : ''}
               ${formattedDate ? `<span>📅 ${formattedDate}</span>` : ''}
             </div>
+            ` : ''}
             <p class="recompense-desc">${item.description || ''}</p>
           </div>
         </div>
