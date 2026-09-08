@@ -261,6 +261,8 @@ section {
   justify-content: space-between;
   align-items: center;
   height: 80px;
+  max-width: 100%;
+  padding: 0 2.5rem;
 }
 
 .logo {
@@ -270,7 +272,7 @@ section {
 }
 
 .logo-icon {
-  height: 70px;      /* nettement plus grand */
+  height: 70px;
   width: auto;
   max-width: 220px;
   object-fit: contain;
@@ -299,16 +301,20 @@ section {
 .nav-menu {
   display: flex;
   list-style: none;
-  gap: 1.5rem;
+  gap: 1.1rem;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .nav-link {
   font-family: 'Outfit', sans-serif;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   color: var(--navy);
   position: relative;
   padding: 0.5rem 0;
+  white-space: nowrap;
 }
 
 .nav-link::after {
@@ -2129,10 +2135,7 @@ textarea.form-control {
   }
 }
 
-@media (max-width: 768px) {
-  section {
-    padding: 4rem 0;
-  }
+@media (max-width: 1080px) {
   .mobile-toggle {
     display: flex;
   }
@@ -2146,10 +2149,11 @@ textarea.form-control {
     flex-direction: column;
     align-items: center;
     padding: 3rem 2rem;
-    gap: 2rem;
+    gap: 1.5rem;
     transition: var(--transition);
     box-shadow: var(--shadow-lg);
     z-index: 999;
+    overflow-y: auto;
   }
   .nav-menu.active {
     left: 0;
@@ -2159,6 +2163,12 @@ textarea.form-control {
   }
   .header.scrolled .nav-menu a {
     color: var(--white);
+  }
+}
+
+@media (max-width: 768px) {
+  section {
+    padding: 4rem 0;
   }
   .contact-grid {
     grid-template-columns: 1fr;
