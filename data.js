@@ -274,15 +274,16 @@ function formatDateRange(startDateStr, endDateStr) {
   return `Du ${startFull} au ${endFull}`;
 }
 
-const CURRENT_DATA_VERSION = "v8.0_recompenses_section";
+const CURRENT_DATA_VERSION = "v9.0_actions_commit1_restored";
 
 // Initialize LocalStorage with mock data if not already present
 function initLocalStorage() {
   const savedVersion = localStorage.getItem("jci_data_version");
   if (savedVersion !== CURRENT_DATA_VERSION) {
+    localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
+    localStorage.setItem("jci_recompenses", JSON.stringify(INITIAL_RECOMPENSES));
     localStorage.setItem("jci_data_version", CURRENT_DATA_VERSION);
-  }
-  if (!localStorage.getItem("jci_actions")) {
+  } else if (!localStorage.getItem("jci_actions")) {
     localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
   }
   if (!localStorage.getItem("jci_formations")) {
