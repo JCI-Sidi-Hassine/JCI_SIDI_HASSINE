@@ -1061,7 +1061,6 @@ function renderRecompensesForYear(year) {
       <div class="recompense-category-block">
         <h3 class="recompense-category-title">
           <span>${cat.title}</span>
-          <span class="recompense-count-badge">${catItems.length}</span>
         </h3>
         <div class="recompenses-grid">
     `;
