@@ -613,6 +613,18 @@ window.deletePartner = function(id) {
 /* ==========================================================================
    F. Récompenses CRUD Operations
    ========================================================================== */
+function toggleRecompenseMetaFields() {
+  const categorySelect = document.getElementById("recompense-category-input");
+  const metaRow = document.getElementById("recompense-meta-row");
+  if (!categorySelect || !metaRow) return;
+
+  if (categorySelect.value === "won") {
+    metaRow.style.display = "flex";
+  } else {
+    metaRow.style.display = "none";
+  }
+}
+
 function renderAdminRecompenses() {
   const tbody = document.getElementById("admin-recompenses-tbody");
   if (!tbody) return;
@@ -640,14 +652,17 @@ function renderAdminRecompenses() {
   yearItems.forEach(item => {
     const tr = document.createElement("tr");
     const imgUrl = item.image || "image/sabkha.jpg";
+    const isWon = item.category === "won";
+    const projectDisplay = isWon ? (item.project || "—") : "—";
+    const dateDisplay = isWon ? (formatDateRange(item.date) || "—") : "—";
 
     tr.innerHTML = `
       <td><img src="${imgUrl}" alt="${item.title}" onerror="this.src='image/sabkha.jpg'" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px;"></td>
       <td style="font-weight: 600; color: var(--navy);">${item.title}</td>
       <td><span class="badge" style="background: var(--navy); color: #fff;">${item.year}</span></td>
       <td><span class="recompense-category-badge badge-${item.category}" style="position: static; display: inline-block;">${categoryLabels[item.category] || item.category}</span></td>
-      <td>${item.project || "N/A"}</td>
-      <td>${formatDateRange(item.date)}</td>
+      <td>${projectDisplay}</td>
+      <td>${dateDisplay}</td>
       <td>
         <div class="admin-actions">
           <button class="btn-icon btn-icon-edit" onclick="editRecompense('${item.id}')" title="Modifier">✏️</button>
@@ -669,6 +684,7 @@ window.openRecompenseModal = function() {
     document.getElementById("recompense-year-input").value = filterYear.value;
   }
 
+  toggleRecompenseMetaFields();
   document.getElementById("modal-recompense").classList.add("active");
 };
 
@@ -688,6 +704,7 @@ window.editRecompense = function(id) {
   document.getElementById("recompense-image-file").value = "";
   document.getElementById("recompense-desc-input").value = item.description || "";
 
+  toggleRecompenseMetaFields();
   document.getElementById("modal-recompense").classList.add("active");
 };
 
@@ -1078,6 +1095,11 @@ function initFormSubmissions() {
   });
 
   // Recompense Form
+  const categorySelect = document.getElementById("recompense-category-input");
+  if (categorySelect) {
+    categorySelect.addEventListener("change", toggleRecompenseMetaFields);
+  }
+
   const formRecompense = document.getElementById("form-recompense");
   if (formRecompense) {
     formRecompense.addEventListener("submit", async (e) => {
