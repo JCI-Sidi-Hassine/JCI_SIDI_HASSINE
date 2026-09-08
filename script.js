@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderFormationsAndNews();
   initBureauSection();
   initBureauDirecteurSection();
+  initRecompensesSection();
   renderPartners();
 });
 
@@ -1008,6 +1009,92 @@ function initCarousels() {
       });
     });
   });
+}
+
+/* ==========================================================================
+   Récompenses & Valorisations Section
+   ========================================================================== */
+function initRecompensesSection() {
+  const selectEl = document.getElementById("recompenses-year-select");
+  if (!selectEl) return;
+
+  const handleYearChange = () => {
+    const selectedYear = selectEl.value;
+    renderRecompensesForYear(selectedYear);
+  };
+
+  selectEl.addEventListener("change", handleYearChange);
+  // Initial render for default selected year
+  renderRecompensesForYear(selectEl.value || "2026");
+}
+
+function renderRecompensesForYear(year) {
+  const container = document.getElementById("recompenses-container");
+  if (!container) return;
+
+  const allRecompenses = JciData.getRecompenses() || [];
+  const yearItems = allRecompenses.filter(item => item.year === year);
+
+  if (yearItems.length === 0) {
+    container.innerHTML = `
+      <div class="no-recompenses-msg">
+        <p>Aucune soumission ou récompense enregistrée pour la mandature ${year}.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const categoryDefinitions = [
+    { key: "zonal", title: "📍 Soumissions Zonales", badgeClass: "badge-zonal", label: "Soumission Zonale" },
+    { key: "national", title: "🇹🇳 Soumissions Nationales", badgeClass: "badge-national", label: "Soumission Nationale" },
+    { key: "international", title: "🌐 Soumissions Internationales", badgeClass: "badge-international", label: "Soumission Internationale" },
+    { key: "won", title: "🏆 Récompenses Obtenues", badgeClass: "badge-won", label: "Récompense Gagnée" }
+  ];
+
+  let html = "";
+
+  categoryDefinitions.forEach(cat => {
+    const catItems = yearItems.filter(item => item.category === cat.key);
+    if (catItems.length === 0) return;
+
+    html += `
+      <div class="recompense-category-block">
+        <h3 class="recompense-category-title">
+          <span>${cat.title}</span>
+          <span class="recompense-count-badge">${catItems.length}</span>
+        </h3>
+        <div class="recompenses-grid">
+    `;
+
+    catItems.forEach(item => {
+      const formattedDate = formatDateRange(item.date);
+      const imgSrc = item.image || "image/sabkha.jpg";
+
+      html += `
+        <div class="recompense-card">
+          <div class="recompense-img-box">
+            <img src="${imgSrc}" alt="${item.title}" loading="lazy">
+            <span class="recompense-category-badge ${cat.badgeClass}">${cat.label}</span>
+          </div>
+          <div class="recompense-body">
+            <h4 class="recompense-title">${item.title}</h4>
+            <div class="recompense-meta">
+              ${item.project ? `<span class="recompense-project-tag">📌 ${item.project}</span>` : ''}
+              ${formattedDate ? `<span>📅 ${formattedDate}</span>` : ''}
+            </div>
+            <p class="recompense-desc">${item.description || ''}</p>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
 }
 
 

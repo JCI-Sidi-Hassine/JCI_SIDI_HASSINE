@@ -2580,3 +2580,190 @@ textarea.form-control {
   background: rgba(255, 255, 255, 0.3);
   transform: rotate(90deg);
 }
+
+/* ==========================================================================
+   RÉCOMPENSES & VALORISATIONS SECTION
+   ========================================================================== */
+.recompenses-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  background: var(--bg-card);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  max-width: 450px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.recompenses-filter-label {
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 1rem;
+}
+
+.recompenses-year-select {
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  border: 2px solid var(--blue);
+  background-color: var(--white);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.recompenses-year-select:focus {
+  box-shadow: 0 0 0 3px rgba(0, 151, 219, 0.2);
+}
+
+.recompense-category-block {
+  margin-bottom: 3rem;
+}
+
+.recompense-category-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(0, 151, 219, 0.15);
+}
+
+.recompense-count-badge {
+  font-size: 0.85rem;
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.recompenses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.75rem;
+}
+
+.recompense-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--gray-200);
+}
+
+.recompense-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.recompense-img-box {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background-color: var(--gray-100);
+}
+
+.recompense-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.recompense-card:hover .recompense-img-box img {
+  transform: scale(1.05);
+}
+
+.recompense-category-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.badge-won {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.badge-zonal {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.badge-national {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+}
+
+.badge-international {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+
+.recompense-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.recompense-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.35;
+  margin-bottom: 0.75rem;
+}
+
+.recompense-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.recompense-project-tag {
+  background: var(--gray-100);
+  color: var(--navy);
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.recompense-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-top: auto;
+}
+
+.no-recompenses-msg {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--bg-card);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  border: 2px dashed var(--gray-200);
+}

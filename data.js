@@ -157,6 +157,89 @@ const INITIAL_PARTNERS = [
   { id: "partner-4", name: "BIAT", logo: "🏦", link: "#" }
 ];
 
+const INITIAL_RECOMPENSES = [
+  {
+    id: "rec-2026-1",
+    year: "2026",
+    category: "won",
+    title: "Trophée de la Meilleure Action Écologique Citoyenne",
+    project: "Earth Run",
+    date: "2026-05-15",
+    description: "Récompense attribuée pour la mobilisation citoyenne et la plantation d'arbres à Sidi Hassine.",
+    image: "image/sabkha.jpg"
+  },
+  {
+    id: "rec-2026-2",
+    year: "2026",
+    category: "national",
+    title: "Dossier de Soumission Nationale — Young Entrepreneurs",
+    project: "Young Entrepreneurs Forum",
+    date: "2026-04-20",
+    description: "Soumission au Concours National des Meilleurs Projets Économiques JCI Tunisie.",
+    image: "image/2.jpg"
+  },
+  {
+    id: "rec-2026-3",
+    year: "2026",
+    category: "zonal",
+    title: "Soumission Zonale — Projet Eco-Hassine",
+    project: "Eco-Hassine",
+    date: "2026-03-25",
+    description: "Dossier présenté à la Zone A pour l'Impact Communautaire et Écologique.",
+    image: "image/sabkha.jpg"
+  },
+  {
+    id: "rec-2026-4",
+    year: "2026",
+    category: "international",
+    title: "Soumission AMEC — Caravane de Solidarité",
+    project: "Caravane de Solidarité Hivernale",
+    date: "2026-02-10",
+    description: "Soumission internationale pour la conférence Afrique et Moyen-Orient (AMEC).",
+    image: "image/AGP.png"
+  },
+  {
+    id: "rec-2025-1",
+    year: "2025",
+    category: "won",
+    title: "Prix de la Meilleure Action de Santé Publique",
+    project: "Octobre Rose",
+    date: "2025-11-05",
+    description: "Prix décerné lors de la Convention Nationale JCI Tunisie pour l'impact social d'Octobre Rose.",
+    image: "image/3.png"
+  },
+  {
+    id: "rec-2025-2",
+    year: "2025",
+    category: "national",
+    title: "Soumission Nationale — Octobre Rose 2025",
+    project: "Octobre Rose",
+    date: "2025-10-28",
+    description: "Dossier national déposé auprès de la Commission Nationale de Récompenses.",
+    image: "image/3.png"
+  },
+  {
+    id: "rec-2025-3",
+    year: "2025",
+    category: "zonal",
+    title: "Soumission Zonale — Caravane de Solidarité 2025",
+    project: "Solidarité Hivernale",
+    date: "2025-12-22",
+    description: "Soumission pour la Zone A dans la catégorie Humanitaire & Solidarité.",
+    image: "image/AGP.png"
+  },
+  {
+    id: "rec-2024-1",
+    year: "2024",
+    category: "won",
+    title: "Prix de la Meilleure OLM de la Zone",
+    project: "JCI Sidi Hassine",
+    date: "2024-12-15",
+    description: "Trophée honorifique pour le dynamisme et les projets de l'année 2024.",
+    image: "image/AGP.png"
+  }
+];
+
 // Global Date Formatter supporting multi-day dates (date ranges)
 function formatDateRange(startDateStr, endDateStr) {
   if (!startDateStr) return "";
@@ -191,13 +274,14 @@ function formatDateRange(startDateStr, endDateStr) {
   return `Du ${startFull} au ${endFull}`;
 }
 
-const CURRENT_DATA_VERSION = "v7.0_removed_editions";
+const CURRENT_DATA_VERSION = "v8.0_recompenses_section";
 
 // Initialize LocalStorage with mock data if not already present
 function initLocalStorage() {
   const savedVersion = localStorage.getItem("jci_data_version");
   if (savedVersion !== CURRENT_DATA_VERSION) {
     localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
+    localStorage.setItem("jci_recompenses", JSON.stringify(INITIAL_RECOMPENSES));
     localStorage.setItem("jci_data_version", CURRENT_DATA_VERSION);
   } else if (!localStorage.getItem("jci_actions")) {
     localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
@@ -216,6 +300,9 @@ function initLocalStorage() {
   }
   if (!localStorage.getItem("jci_partners")) {
     localStorage.setItem("jci_partners", JSON.stringify(INITIAL_PARTNERS));
+  }
+  if (!localStorage.getItem("jci_recompenses")) {
+    localStorage.setItem("jci_recompenses", JSON.stringify(INITIAL_RECOMPENSES));
   }
 }
 
@@ -276,7 +363,8 @@ async function syncDatabase() {
         news: JSON.parse(localStorage.getItem('jci_news')),
         bureau: JSON.parse(localStorage.getItem('jci_bureau')),
         bureau_directeur: JSON.parse(localStorage.getItem('jci_bureau_directeur')),
-        partners: JSON.parse(localStorage.getItem('jci_partners'))
+        partners: JSON.parse(localStorage.getItem('jci_partners')),
+        recompenses: JSON.parse(localStorage.getItem('jci_recompenses'))
       };
 
       // Write each document
@@ -360,5 +448,24 @@ const JciData = {
     localStorage.setItem("jci_partners", JSON.stringify(partners));
     localStorage.setItem("jci_partners_updated_at", now.toString());
     saveOnline("partners", partners, now);
+  },
+
+  getRecompenses: () => {
+    try {
+      const data = localStorage.getItem("jci_recompenses");
+      return data ? JSON.parse(data) : INITIAL_RECOMPENSES;
+    } catch (err) {
+      return INITIAL_RECOMPENSES;
+    }
+  },
+  saveRecompenses: (recompenses) => {
+    const now = Date.now();
+    try {
+      localStorage.setItem("jci_recompenses", JSON.stringify(recompenses));
+      localStorage.setItem("jci_recompenses_updated_at", now.toString());
+    } catch (err) {
+      console.warn("localStorage quota exceeded, saving online:", err);
+    }
+    saveOnline("recompenses", recompenses, now);
   }
 };

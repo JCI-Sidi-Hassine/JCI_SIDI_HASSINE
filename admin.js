@@ -141,6 +141,7 @@ function loadDashboardData() {
   initAdminBureauSection();
   initAdminBureauDirecteurSection();
   renderAdminPartners();
+  renderAdminRecompenses();
 }
 
 /* ==========================================================================
@@ -610,6 +611,97 @@ window.deletePartner = function(id) {
 };
 
 /* ==========================================================================
+   F. Récompenses CRUD Operations
+   ========================================================================== */
+function renderAdminRecompenses() {
+  const tbody = document.getElementById("admin-recompenses-tbody");
+  if (!tbody) return;
+
+  const yearFilter = document.getElementById("admin-recompenses-year-filter");
+  const selectedYear = yearFilter ? yearFilter.value : "2026";
+
+  const allRecompenses = JciData.getRecompenses() || [];
+  const yearItems = allRecompenses.filter(r => r.year === selectedYear);
+
+  tbody.innerHTML = "";
+
+  if (yearItems.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Aucune récompense ou soumission enregistrée pour ${selectedYear}.</td></tr>`;
+    return;
+  }
+
+  const categoryLabels = {
+    zonal: "📍 Soumission Zonale",
+    national: "🇹🇳 Soumission Nationale",
+    international: "🌐 Soumission Internationale",
+    won: "🏆 Récompense Obtenue"
+  };
+
+  yearItems.forEach(item => {
+    const tr = document.createElement("tr");
+    const imgUrl = item.image || "image/sabkha.jpg";
+
+    tr.innerHTML = `
+      <td><img src="${imgUrl}" alt="${item.title}" onerror="this.src='image/sabkha.jpg'" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px;"></td>
+      <td style="font-weight: 600; color: var(--navy);">${item.title}</td>
+      <td><span class="badge" style="background: var(--navy); color: #fff;">${item.year}</span></td>
+      <td><span class="recompense-category-badge badge-${item.category}" style="position: static; display: inline-block;">${categoryLabels[item.category] || item.category}</span></td>
+      <td>${item.project || "N/A"}</td>
+      <td>${formatDateRange(item.date)}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn-icon btn-icon-edit" onclick="editRecompense('${item.id}')" title="Modifier">✏️</button>
+          <button class="btn-icon btn-icon-delete" onclick="deleteRecompense('${item.id}')" title="Supprimer">🗑️</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openRecompenseModal = function() {
+  document.getElementById("modal-recompense-title").textContent = "Ajouter une Récompense / Soumission";
+  document.getElementById("recompense-edit-id").value = "";
+  document.getElementById("form-recompense").reset();
+  
+  const filterYear = document.getElementById("admin-recompenses-year-filter");
+  if (filterYear) {
+    document.getElementById("recompense-year-input").value = filterYear.value;
+  }
+
+  document.getElementById("modal-recompense").classList.add("active");
+};
+
+window.editRecompense = function(id) {
+  const allRecompenses = JciData.getRecompenses() || [];
+  const item = allRecompenses.find(r => r.id === id);
+  if (!item) return;
+
+  document.getElementById("modal-recompense-title").textContent = "Modifier la Récompense / Soumission";
+  document.getElementById("recompense-edit-id").value = item.id;
+  document.getElementById("recompense-title-input").value = item.title;
+  document.getElementById("recompense-year-input").value = item.year || "2026";
+  document.getElementById("recompense-category-input").value = item.category || "zonal";
+  document.getElementById("recompense-project-input").value = item.project || "";
+  document.getElementById("recompense-date-input").value = item.date || "";
+  document.getElementById("recompense-image-input").value = item.image || "";
+  document.getElementById("recompense-image-file").value = "";
+  document.getElementById("recompense-desc-input").value = item.description || "";
+
+  document.getElementById("modal-recompense").classList.add("active");
+};
+
+window.deleteRecompense = function(id) {
+  if (!confirm("Voulez-vous vraiment supprimer cette récompense / soumission ?")) return;
+
+  let allRecompenses = JciData.getRecompenses() || [];
+  allRecompenses = allRecompenses.filter(r => r.id !== id);
+
+  JciData.saveRecompenses(allRecompenses);
+  renderAdminRecompenses();
+};
+
+/* ==========================================================================
    Image Processing Helpers (File Upload & Compression)
    ========================================================================== */
 
@@ -984,6 +1076,80 @@ function initFormSubmissions() {
     closeModal("modal-partner");
     renderAdminPartners();
   });
+
+  // Recompense Form
+  const formRecompense = document.getElementById("form-recompense");
+  if (formRecompense) {
+    formRecompense.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("recompense-edit-id").value;
+      const title = document.getElementById("recompense-title-input").value.trim();
+      const year = document.getElementById("recompense-year-input").value;
+      const category = document.getElementById("recompense-category-input").value;
+      const project = document.getElementById("recompense-project-input").value.trim();
+      const date = document.getElementById("recompense-date-input").value;
+      const description = document.getElementById("recompense-desc-input").value.trim();
+
+      const fileInput = document.getElementById("recompense-image-file");
+      const urlInput = document.getElementById("recompense-image-input");
+
+      let allRecompenses = JciData.getRecompenses() || [];
+      const existingItem = editId ? allRecompenses.find(r => r.id === editId) : null;
+
+      let image = "";
+      if (existingItem && !fileInput.files[0] && !urlInput.value.trim()) {
+        image = existingItem.image || "image/sabkha.jpg";
+      } else {
+        try {
+          image = await getEntityImage(fileInput, urlInput);
+        } catch (err) {
+          image = "image/sabkha.jpg";
+        }
+      }
+
+      if (!image) {
+        image = "image/sabkha.jpg";
+      }
+
+      if (editId) {
+        const index = allRecompenses.findIndex(r => r.id === editId);
+        if (index !== -1) {
+          allRecompenses[index] = {
+            id: editId,
+            year,
+            category,
+            title,
+            project,
+            date,
+            description,
+            image
+          };
+        }
+      } else {
+        const newId = "rec-" + Date.now();
+        allRecompenses.push({
+          id: newId,
+          year,
+          category,
+          title,
+          project,
+          date,
+          description,
+          image
+        });
+      }
+
+      JciData.saveRecompenses(allRecompenses);
+      closeModal("modal-recompense");
+      
+      // Update year filter in admin if needed to view newly added item
+      const adminFilter = document.getElementById("admin-recompenses-year-filter");
+      if (adminFilter) {
+        adminFilter.value = year;
+      }
+      renderAdminRecompenses();
+    });
+  }
 }
 
 /* ==========================================================================
