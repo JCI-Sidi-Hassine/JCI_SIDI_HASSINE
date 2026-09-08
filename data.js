@@ -280,10 +280,9 @@ const CURRENT_DATA_VERSION = "v8.0_recompenses_section";
 function initLocalStorage() {
   const savedVersion = localStorage.getItem("jci_data_version");
   if (savedVersion !== CURRENT_DATA_VERSION) {
-    localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
-    localStorage.setItem("jci_recompenses", JSON.stringify(INITIAL_RECOMPENSES));
     localStorage.setItem("jci_data_version", CURRENT_DATA_VERSION);
-  } else if (!localStorage.getItem("jci_actions")) {
+  }
+  if (!localStorage.getItem("jci_actions")) {
     localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
   }
   if (!localStorage.getItem("jci_formations")) {
