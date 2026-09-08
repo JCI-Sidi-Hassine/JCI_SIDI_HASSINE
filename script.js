@@ -1046,7 +1046,7 @@ function renderRecompensesForYear(year) {
 
   const categoryDefinitions = [
     { key: "zonal", title: "📍 Soumissions Zonales", badgeClass: "badge-zonal", label: "Soumission Zonale" },
-    { key: "national", title: "🇹🇳 Soumissions Nationales", badgeClass: "badge-national", label: "Soumission Nationale" },
+    { key: "national", title: "Soumissions Nationales", badgeClass: "badge-national", label: "Soumission Nationale" },
     { key: "international", title: "🌐 Soumissions Internationales", badgeClass: "badge-international", label: "Soumission Internationale" },
     { key: "won", title: "🏆 Récompenses Obtenues", badgeClass: "badge-won", label: "Récompense Gagnée" }
   ];

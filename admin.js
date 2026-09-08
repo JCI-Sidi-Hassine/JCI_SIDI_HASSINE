@@ -644,7 +644,7 @@ function renderAdminRecompenses() {
 
   const categoryLabels = {
     zonal: "📍 Soumission Zonale",
-    national: "🇹🇳 Soumission Nationale",
+    national: "Soumission Nationale",
     international: "🌐 Soumission Internationale",
     won: "🏆 Récompense Obtenue"
   };
