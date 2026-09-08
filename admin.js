@@ -613,8 +613,8 @@ window.deletePartner = function(id) {
    Image Processing Helpers (File Upload & Compression)
    ========================================================================== */
 
-// Reads a local file, resizes it using Canvas (max 800x600) and compresses it to Base64 JPEG.
-// This keeps the size under 60KB and avoids filling up localStorage.
+// Reads a local file, resizes it using Canvas (max 600x450) and compresses it to Base64 JPEG.
+// This keeps the size under 30KB and avoids filling up localStorage quota.
 function compressAndConvertImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -622,8 +622,8 @@ function compressAndConvertImage(file) {
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const MAX_WIDTH = 800;
-        const MAX_HEIGHT = 600;
+        const MAX_WIDTH = 500;
+        const MAX_HEIGHT = 375;
         let width = img.width;
         let height = img.height;
 
@@ -639,14 +639,14 @@ function compressAndConvertImage(file) {
           }
         }
 
-        canvas.width = width;
-        canvas.height = height;
+        canvas.width = Math.round(width);
+        canvas.height = Math.round(height);
 
         const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        // Convert to Base64 JPEG with 0.75 quality
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+        // Convert to Base64 JPEG with 0.55 quality for ultra-light storage footprint (<20KB)
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.55);
         resolve(dataUrl);
       };
       img.onerror = () => reject(new Error("Failed to load image"));
@@ -687,36 +687,59 @@ function initFormSubmissions() {
     const partners = document.getElementById("action-partners-input").value.trim();
     const description = document.getElementById("action-desc-input").value.trim();
 
+    // Auto-collect any pending typed URL in the input field
+    const urlInput = document.getElementById("action-image-input");
+    if (urlInput && urlInput.value.trim()) {
+      currentActionImages.push(urlInput.value.trim());
+      urlInput.value = "";
+    }
+
+    // Auto-collect any pending selected files in the file input
+    const fileInput = document.getElementById("action-image-file");
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+      for (let i = 0; i < fileInput.files.length; i++) {
+        try {
+          const base64 = await compressAndConvertImage(fileInput.files[i]);
+          currentActionImages.push(base64);
+        } catch (err) {
+          console.error("Error processing file:", err);
+        }
+      }
+      fileInput.value = "";
+    }
+
     if (currentActionImages.length === 0) {
-      alert("Veuillez sélectionner au moins une image locale ou coller une URL d'image.");
-      return;
+      currentActionImages = ["image/sabkha.jpg"];
     }
 
     let actions = JciData.getActions() || [];
 
+    const actionPayload = {
+      id: id || ("action-" + Date.now()),
+      title,
+      date,
+      images: [...currentActionImages],
+      image: currentActionImages[0],
+      partners,
+      description
+    };
+
     if (id) {
-      // Edit
-      actions = actions.map(a => a.id === id ? { 
-        id, 
-        title, 
-        date, 
-        images: currentActionImages, 
-        image: currentActionImages[0], 
-        partners, 
-        description 
-      } : a);
-    } else {
-      // Add
-      const newId = "action-" + Date.now();
-      actions.push({ 
-        id: newId, 
-        title, 
-        date, 
-        images: currentActionImages, 
-        image: currentActionImages[0], 
-        partners, 
-        description 
+      // Edit existing action
+      let found = false;
+      actions = actions.map(a => {
+        if (a.id === id) {
+          found = true;
+          return actionPayload;
+        }
+        return a;
       });
+      if (!found) {
+        actions.push(actionPayload);
+      }
+    } else {
+      // Add new action
+      actions.push(actionPayload);
     }
 
     JciData.saveActions(actions);

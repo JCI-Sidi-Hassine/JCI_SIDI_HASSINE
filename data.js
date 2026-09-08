@@ -25,28 +25,49 @@ const INITIAL_STATS = {
 
 const INITIAL_ACTIONS = [
   {
-    id: "action-1",
-    title: "Eco-Hassine : Reboisement & Sensibilisation",
+    id: "action-earth-run",
+    title: "Earth Run - Course Écologique & Citoyenne",
+    description: "Une grande course citoyenne et écologique organisée par JCI Sidi Hassine pour rassembler la communauté autour du sport, du bien-être et de la protection de l'environnement avec plantation d'arbres et sensibilisation éco-citoyenne.",
+    date: "2026-05-10",
+    image: "image/sabkha.jpg",
+    images: ["image/sabkha.jpg", "image/AGP.png", "image/3.png"],
+    partners: "Municipalité de Sidi Hassine, Ministère de l'Environnement, Fédérations Sportives"
+  },
+  {
+    id: "action-young-entrepreneurs",
+    title: "Young Entrepreneurs - Forum d'Entrepreneuriat & Innovation",
+    description: "Le grand forum annuel de JCI Sidi Hassine dédié aux jeunes porteurs de projets et futurs entrepreneurs. Ateliers pratiques, pitchs de startups, networking et mentoring d'experts pour stimuler l'économie locale.",
+    date: "2026-04-15",
+    image: "image/2.jpg",
+    images: ["image/2.jpg", "image/3.png", "image/AGP.png"],
+    partners: "UTICA, ANETI, JCI Tunisie"
+  },
+  {
+    id: "action-octobre-rose",
+    title: "Octobre Rose - Campagne de Sensibilisation & Dépistage",
+    description: "Une journée médicale et sociale de grande envergure consacrée à la sensibilisation et au dépistage précoce du cancer du sein pour les femmes de la région de Sidi Hassine.",
+    date: "2025-10-24",
+    image: "image/3.png",
+    images: ["image/3.png", "image/AGP.png", "image/2.jpg"],
+    partners: "Ministère de la Santé, Association Tunisienne d'Assistance aux Malades du Cancer"
+  },
+  {
+    id: "action-eco-hassine",
+    title: "Projet Eco-Hassine : Reboisement & Sensibilisation Écologique",
     description: "Une action de sensibilisation écologique de grande envergure avec la plantation de plus de 150 arbres dans les écoles publiques de Sidi Hassine et des ateliers éducatifs interactifs pour les écoliers afin d'encourager les gestes éco-responsables.",
     date: "2026-03-12",
-    image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600&auto=format&fit=crop&q=60",
+    image: "image/sabkha.jpg",
+    images: ["image/sabkha.jpg", "image/AGP.png", "image/3.png"],
     partners: "Municipalité de Sidi Hassine, Ministère de l'Environnement"
   },
   {
-    id: "action-2",
-    title: "Solidarité Hivernale 2025",
+    id: "action-solidarite",
+    title: "Caravane de Solidarité Hivernale",
     description: "Face aux vagues de froid, JCI Sidi Hassine s'est mobilisée pour distribuer des couvertures chaudes, des vêtements d'hiver et des paniers alimentaires aux familles les plus vulnérables des zones rurales de notre région.",
     date: "2025-12-20",
-    image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600&auto=format&fit=crop&q=60",
+    image: "image/AGP.png",
+    images: ["image/AGP.png", "image/2.jpg", "image/sabkha.jpg"],
     partners: "Croissant Rouge Tunisien, Société Tunisienne d'Assurances"
-  },
-  {
-    id: "action-3",
-    title: "Academy of Talents",
-    description: "Un programme intensif d'employabilité de trois jours pour 50 jeunes diplômés chômeurs de Sidi Hassine, incluant des simulations d'entretiens d'embauche, la rédaction de CV et des ateliers sur la confiance en soi.",
-    date: "2025-10-05",
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&auto=format&fit=crop&q=60",
-    partners: "Agence Nationale pour l'Emploi (ANETI)"
   }
 ];
 
@@ -170,12 +191,15 @@ function formatDateRange(startDateStr, endDateStr) {
   return `Du ${startFull} au ${endFull}`;
 }
 
+const CURRENT_DATA_VERSION = "v7.0_removed_editions";
+
 // Initialize LocalStorage with mock data if not already present
 function initLocalStorage() {
-  if (!localStorage.getItem("jci_stats")) {
-    localStorage.setItem("jci_stats", JSON.stringify(INITIAL_STATS));
-  }
-  if (!localStorage.getItem("jci_actions")) {
+  const savedVersion = localStorage.getItem("jci_data_version");
+  if (savedVersion !== CURRENT_DATA_VERSION) {
+    localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
+    localStorage.setItem("jci_data_version", CURRENT_DATA_VERSION);
+  } else if (!localStorage.getItem("jci_actions")) {
     localStorage.setItem("jci_actions", JSON.stringify(INITIAL_ACTIONS));
   }
   if (!localStorage.getItem("jci_formations")) {
@@ -196,10 +220,10 @@ function initLocalStorage() {
 }
 
 // Helper to save data online (Firebase Firestore) in background
-const saveOnline = async (key, val) => {
+const saveOnline = async (key, val, updatedAt = Date.now()) => {
   if (!db) return;
   try {
-    await db.collection("jci_content").doc(key).set({ value: val });
+    await db.collection("jci_content").doc(key).set({ value: val, updatedAt });
   } catch (err) {
     console.error(`Error saving ${key} to Firebase:`, err);
   }
@@ -216,22 +240,35 @@ async function syncDatabase() {
     const snapshot = await db.collection("jci_content").get();
 
     if (!snapshot.empty) {
-      // Sync fetched online data to localStorage (local cache)
+      // Sync fetched online data to localStorage (local cache) safely
       snapshot.forEach(doc => {
         const key = doc.id;
-        const data = doc.data().value;
-        if (key === 'stats') localStorage.setItem('jci_stats', JSON.stringify(data));
-        if (key === 'actions') localStorage.setItem('jci_actions', JSON.stringify(data));
-        if (key === 'formations') localStorage.setItem('jci_formations', JSON.stringify(data));
-        if (key === 'news') localStorage.setItem('jci_news', JSON.stringify(data));
-        if (key === 'bureau') localStorage.setItem('jci_bureau', JSON.stringify(data));
-        if (key === 'bureau_directeur') localStorage.setItem('jci_bureau_directeur', JSON.stringify(data));
-        if (key === 'partners') localStorage.setItem('jci_partners', JSON.stringify(data));
+        const docData = doc.data();
+        const data = docData ? docData.value : null;
+        if (!data) return;
+
+        const onlineUpdatedAt = (docData && docData.updatedAt) ? docData.updatedAt : 0;
+        const localUpdatedAt = parseInt(localStorage.getItem(`jci_${key}_updated_at`) || "0", 10);
+
+        // Only overwrite local cache if local data doesn't exist OR online data is newer/equal
+        if (!localStorage.getItem(`jci_${key}`) || onlineUpdatedAt >= localUpdatedAt) {
+          localStorage.setItem(`jci_${key}`, JSON.stringify(data));
+          if (onlineUpdatedAt > 0) {
+            localStorage.setItem(`jci_${key}_updated_at`, onlineUpdatedAt.toString());
+          }
+        } else if (localUpdatedAt > onlineUpdatedAt) {
+          // Local data is newer! Preserve local data and sync up to Firebase
+          const localData = JSON.parse(localStorage.getItem(`jci_${key}`));
+          if (localData) {
+            saveOnline(key, localData, localUpdatedAt);
+          }
+        }
       });
     } else {
       // Database is empty, initialize it with mock data
       initLocalStorage();
       
+      const now = Date.now();
       const initialPayload = {
         stats: JSON.parse(localStorage.getItem('jci_stats')),
         actions: JSON.parse(localStorage.getItem('jci_actions')),
@@ -244,7 +281,7 @@ async function syncDatabase() {
 
       // Write each document
       for (const [key, value] of Object.entries(initialPayload)) {
-        await db.collection("jci_content").doc(key).set({ value });
+        await db.collection("jci_content").doc(key).set({ value, updatedAt: now });
       }
     }
   } catch (err) {
@@ -260,43 +297,68 @@ window.jciDataReady = syncDatabase();
 const JciData = {
   getStats: () => JSON.parse(localStorage.getItem("jci_stats")),
   saveStats: (stats) => {
+    const now = Date.now();
     localStorage.setItem("jci_stats", JSON.stringify(stats));
-    saveOnline("stats", stats);
+    localStorage.setItem("jci_stats_updated_at", now.toString());
+    saveOnline("stats", stats, now);
   },
 
-  getActions: () => JSON.parse(localStorage.getItem("jci_actions")),
+  getActions: () => {
+    try {
+      const data = localStorage.getItem("jci_actions");
+      return data ? JSON.parse(data) : INITIAL_ACTIONS;
+    } catch (err) {
+      return INITIAL_ACTIONS;
+    }
+  },
   saveActions: (actions) => {
-    localStorage.setItem("jci_actions", JSON.stringify(actions));
-    saveOnline("actions", actions);
+    const now = Date.now();
+    try {
+      localStorage.setItem("jci_actions", JSON.stringify(actions));
+      localStorage.setItem("jci_actions_updated_at", now.toString());
+    } catch (err) {
+      console.warn("localStorage quota exceeded, saving online:", err);
+    }
+    saveOnline("actions", actions, now);
   },
 
   getFormations: () => JSON.parse(localStorage.getItem("jci_formations")),
   saveFormations: (formations) => {
+    const now = Date.now();
     localStorage.setItem("jci_formations", JSON.stringify(formations));
-    saveOnline("formations", formations);
+    localStorage.setItem("jci_formations_updated_at", now.toString());
+    saveOnline("formations", formations, now);
   },
 
   getNews: () => JSON.parse(localStorage.getItem("jci_news")),
   saveNews: (news) => {
+    const now = Date.now();
     localStorage.setItem("jci_news", JSON.stringify(news));
-    saveOnline("news", news);
+    localStorage.setItem("jci_news_updated_at", now.toString());
+    saveOnline("news", news, now);
   },
 
   getBureau: () => JSON.parse(localStorage.getItem("jci_bureau")),
   saveBureau: (bureau) => {
+    const now = Date.now();
     localStorage.setItem("jci_bureau", JSON.stringify(bureau));
-    saveOnline("bureau", bureau);
+    localStorage.setItem("jci_bureau_updated_at", now.toString());
+    saveOnline("bureau", bureau, now);
   },
 
   getBureauDirecteur: () => JSON.parse(localStorage.getItem("jci_bureau_directeur")),
   saveBureauDirecteur: (bureau_directeur) => {
+    const now = Date.now();
     localStorage.setItem("jci_bureau_directeur", JSON.stringify(bureau_directeur));
-    saveOnline("bureau_directeur", bureau_directeur);
+    localStorage.setItem("jci_bureau_directeur_updated_at", now.toString());
+    saveOnline("bureau_directeur", bureau_directeur, now);
   },
 
   getPartners: () => JSON.parse(localStorage.getItem("jci_partners")),
   savePartners: (partners) => {
+    const now = Date.now();
     localStorage.setItem("jci_partners", JSON.stringify(partners));
-    saveOnline("partners", partners);
+    localStorage.setItem("jci_partners_updated_at", now.toString());
+    saveOnline("partners", partners, now);
   }
 };

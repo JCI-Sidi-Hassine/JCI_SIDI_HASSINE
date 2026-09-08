@@ -326,21 +326,19 @@
           <label for="action-title-input" class="form-label">Titre de l'action *</label>
           <input type="text" id="action-title-input" class="form-control" required>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="action-date-input" class="form-label">Date *</label>
-            <input type="date" id="action-date-input" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label for="action-partners-input" class="form-label">Partenaires liés (Séparés par des virgules) *</label>
-            <input type="text" id="action-partners-input" class="form-control" placeholder="Municipalité de Sidi Hassine, Sponsor..." required>
-          </div>
+        <div class="form-group">
+          <label for="action-date-input" class="form-label">Date *</label>
+          <input type="date" id="action-date-input" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="action-partners-input" class="form-label">Partenaires liés (Séparés par des virgules) *</label>
+          <input type="text" id="action-partners-input" class="form-control" placeholder="Municipalité de Sidi Hassine, Sponsor..." required>
         </div>
         <div class="form-group">
           <label class="form-label">Images de l'action (Sélectionnez plusieurs fichiers ou ajoutez des URLs) *</label>
           <input type="file" id="action-image-file" class="form-control" accept="image/*" multiple style="margin-bottom: 0.5rem;">
           <div style="display: flex; gap: 0.5rem;">
-            <input type="url" id="action-image-input" class="form-control" placeholder="Ou coller l'URL d'une image...">
+            <input type="text" id="action-image-input" class="form-control" placeholder="URL ou chemin de l'image (ex: image/photo.jpg)...">
             <button type="button" id="action-add-image-url-btn" class="btn btn-secondary btn-sm" style="padding: 0 1rem; border-radius: var(--border-radius-sm); white-space: nowrap;">+ Ajouter URL</button>
           </div>
           <!-- Container de prévisualisation -->
@@ -378,13 +376,13 @@
           <div class="form-group">
             <label class="form-label">Image de la formation (Télécharger du PC ou coller l'URL) *</label>
             <input type="file" id="formation-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
-            <input type="url" id="formation-image-input" class="form-control" placeholder="Ou coller l'URL d'une image...">
+            <input type="text" id="formation-image-input" class="form-control" placeholder="URL ou chemin de l'image (ex: image/photo.jpg)...">
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="formation-trainer-input" class="form-label">Nom du formateur *</label>
-            <input type="text" id="formation-trainer-input" class="form-control" placeholder="Ex: Marwen Chikh" required>
+            <label for="formation-trainer-input" class="form-label">Nom du formateur / formatrice *</label>
+            <input type="text" id="formation-trainer-input" class="form-control" placeholder="Ex: Marwen Chikh / Faten Khelifi" required>
           </div>
           <div class="form-group">
             <label for="formation-link-input" class="form-label">Lien d'inscription (Google Forms / Typeform) *</label>

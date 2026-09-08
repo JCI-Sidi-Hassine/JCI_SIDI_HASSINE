@@ -187,68 +187,292 @@ function renderActions() {
     return;
   }
 
-  // Format date helper
-  const formatDate = (dateStr) => {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-  };
-
   actions.forEach(action => {
     const card = document.createElement("div");
     card.className = "action-card";
+    card.setAttribute("data-id", action.id);
     
-    // Check if the action has multiple images, otherwise fall back to single image
+    // Check images
     const images = action.images && action.images.length > 0 
       ? action.images 
       : (action.image ? [action.image] : ["https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600"]);
 
-    let imageSectionHtml = "";
+    const mainImg = images[0];
 
-    if (images.length <= 1) {
-      // Single Image layout
-      imageSectionHtml = `
-        <div class="action-img-wrapper">
-          <img src="${images[0]}" alt="${action.title}" class="action-img" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600'">
-          <div class="action-date-tag">${formatDate(action.date)}</div>
-        </div>
-      `;
-    } else {
-      // Carousel layout for multiple images
-      imageSectionHtml = `
-        <div class="action-img-wrapper">
-          <div class="action-slides-container">
-            ${images.map((img, i) => `
-              <img src="${img}" alt="${action.title}" class="action-img ${i === 0 ? 'active' : ''}" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600'">
-            `).join('')}
-          </div>
-          <button class="carousel-arrow prev-arrow" aria-label="Image précédente">&lt;</button>
-          <button class="carousel-arrow next-arrow" aria-label="Image suivante">&gt;</button>
-          <div class="carousel-dots">
-            ${images.map((img, i) => `
-              <span class="carousel-dot ${i === 0 ? 'active' : ''}" data-slide="${i}"></span>
-            `).join('')}
-          </div>
-          <div class="action-date-tag" style="z-index: 6;">${formatDate(action.date)}</div>
-        </div>
-      `;
-    }
-
+    // Card structure without flag badge (clean project image)
     card.innerHTML = `
-      ${imageSectionHtml}
+      <div class="action-img-wrapper" onclick="openActionDetailsModal('${action.id}')">
+        <img src="${mainImg}" alt="${action.title}" class="action-img" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600'">
+      </div>
       <div class="action-body">
-        <h3 class="action-title">${action.title}</h3>
-        <p class="action-desc">${action.description}</p>
-        <div class="action-partners-box">
-          <div class="action-partners-title">Partenaires de l'action</div>
-          <div class="action-partners-list">${action.partners || "JCI Sidi Hassine"}</div>
-        </div>
+        <h3 class="action-title" onclick="openActionDetailsModal('${action.id}')">${action.title}</h3>
+        <a href="javascript:void(0)" class="action-link" onclick="openActionDetailsModal('${action.id}')">
+          <span class="action-link-arrow">&rarr;</span>
+          <span>Voir Le Projet</span>
+        </a>
       </div>
     `;
     grid.appendChild(card);
   });
 
-  // Initialize interactive controls for all carousels
-  initCarousels();
+  // Initialize horizontal slider carousel controls
+  initActionsCarousel(actions.length);
+  initActionModalListeners();
+}
+
+/* Actions Horizontal Track Slider */
+function initActionsCarousel(totalItems) {
+  const prevBtn = document.getElementById("actions-prev");
+  const nextBtn = document.getElementById("actions-next");
+  const grid = document.getElementById("actions-grid");
+  if (!prevBtn || !nextBtn || !grid) return;
+
+  let currentIdx = 0;
+  
+  const getCardStep = () => {
+    const card = grid.querySelector(".action-card");
+    if (!card) return 380;
+    const style = window.getComputedStyle(grid);
+    const gap = parseFloat(style.gap) || 30;
+    return card.offsetWidth + gap;
+  };
+
+  const getVisibleCount = () => {
+    const container = grid.parentElement;
+    if (!container) return 3;
+    const width = container.clientWidth;
+    if (width < 640) return 1;
+    if (width < 1024) return 2;
+    return 3;
+  };
+
+  const getMaxIndex = () => {
+    const visible = getVisibleCount();
+    return Math.max(0, totalItems - visible);
+  };
+
+  const updateSlider = () => {
+    const maxIdx = getMaxIndex();
+    if (currentIdx > maxIdx) currentIdx = maxIdx;
+    if (currentIdx < 0) currentIdx = 0;
+
+    const step = getCardStep();
+    grid.style.transform = `translateX(-${currentIdx * step}px)`;
+
+    // Update arrows styling & state
+    if (currentIdx === 0) {
+      prevBtn.classList.add("disabled");
+    } else {
+      prevBtn.classList.remove("disabled");
+    }
+
+    if (currentIdx >= maxIdx) {
+      nextBtn.classList.add("disabled");
+    } else {
+      nextBtn.classList.remove("disabled");
+    }
+  };
+
+  prevBtn.onclick = (e) => {
+    e.preventDefault();
+    if (currentIdx > 0) {
+      currentIdx--;
+      updateSlider();
+    }
+  };
+
+  nextBtn.onclick = (e) => {
+    e.preventDefault();
+    if (currentIdx < getMaxIndex()) {
+      currentIdx++;
+      updateSlider();
+    }
+  };
+
+  // Support touch swipe gestures on mobile
+  let startX = 0;
+  let dist = 0;
+
+  grid.ontouchstart = (e) => {
+    startX = e.touches[0].clientX;
+  };
+
+  grid.ontouchend = (e) => {
+    dist = e.changedTouches[0].clientX - startX;
+    if (dist < -50 && currentIdx < getMaxIndex()) {
+      currentIdx++;
+      updateSlider();
+    } else if (dist > 50 && currentIdx > 0) {
+      currentIdx--;
+      updateSlider();
+    }
+  };
+
+  window.addEventListener("resize", () => {
+    updateSlider();
+  });
+
+  // Initial update
+  setTimeout(updateSlider, 100);
+}
+
+/* Modal Multi-Image Viewer Helper */
+window.currentModalActionImages = [];
+window.changeModalMainImageByIndex = function(idx, thumbElement) {
+  const mainImg = document.getElementById("modal-main-preview-img");
+  if (mainImg && window.currentModalActionImages && window.currentModalActionImages[idx]) {
+    mainImg.src = window.currentModalActionImages[idx];
+  }
+  const thumbs = document.querySelectorAll(".modal-thumb-box");
+  thumbs.forEach(t => t.classList.remove("active"));
+  if (thumbElement) {
+    thumbElement.classList.add("active");
+  }
+};
+window.changeModalMainImage = function(src, thumbElement) {
+  const mainImg = document.getElementById("modal-main-preview-img");
+  if (mainImg) {
+    mainImg.src = src;
+  }
+  const thumbs = document.querySelectorAll(".modal-thumb-box");
+  thumbs.forEach(t => t.classList.remove("active"));
+  if (thumbElement) {
+    thumbElement.classList.add("active");
+  }
+};
+
+/* Modal Popup for Action Details */
+window.openActionDetailsModal = function(actionId) {
+  const actions = JciData.getActions();
+  const action = actions ? actions.find(a => a.id === actionId) : null;
+  if (!action) return;
+
+  const modal = document.getElementById("action-details-modal");
+  const modalTitle = document.getElementById("action-modal-title");
+  const modalDate = document.getElementById("action-modal-date");
+  const modalMedia = document.getElementById("action-modal-media");
+  const modalDesc = document.getElementById("action-modal-description");
+  const modalPartnersBox = document.getElementById("action-modal-partners-box");
+
+  if (!modal) return;
+
+  modalTitle.textContent = action.title;
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "Date non spécifiée";
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  };
+
+  if (modalDate) {
+    modalDate.textContent = formatDate(action.date);
+  }
+  if (modalPartnersBox) {
+    modalPartnersBox.textContent = action.partners || "JCI Sidi Hassine";
+  }
+  if (modalDesc) {
+    modalDesc.textContent = action.description || "Aucune description détaillée disponible pour le moment.";
+  }
+
+  // Handle multi-image gallery in modal
+  const images = (action.images && action.images.length > 0)
+    ? action.images 
+    : (action.image ? [action.image] : ["https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800"]);
+
+  window.currentModalActionImages = images;
+
+  if (modalMedia) {
+    if (images.length <= 1) {
+      modalMedia.innerHTML = `
+        <div class="action-modal-main-img-wrapper" onclick="openImageLightbox(document.getElementById('modal-main-preview-img').src)" title="Cliquer pour agrandir l'image">
+          <img id="modal-main-preview-img" src="${images[0]}" alt="${action.title}" class="action-modal-img" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800'">
+        </div>
+      `;
+    } else {
+      modalMedia.innerHTML = `
+        <div class="action-modal-gallery-container">
+          <div class="action-modal-main-img-wrapper" onclick="openImageLightbox(document.getElementById('modal-main-preview-img').src)" title="Cliquer pour agrandir l'image">
+            <img id="modal-main-preview-img" src="${images[0]}" alt="${action.title}" class="action-modal-img" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800'">
+          </div>
+          <div class="action-modal-thumbnails">
+            ${images.map((img, idx) => `
+              <div class="modal-thumb-box ${idx === 0 ? 'active' : ''}" onclick="changeModalMainImageByIndex(${idx}, this)">
+                <img src="${img}" alt="Photo ${idx + 1}" onerror="this.src='https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800'">
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  modal.classList.add("active");
+  document.body.style.overflow = "hidden"; // Disable background scrolling
+};
+
+window.closeActionDetailsModal = function() {
+  const modal = document.getElementById("action-details-modal");
+  if (modal) {
+    modal.classList.remove("active");
+    document.body.style.overflow = ""; // Re-enable scrolling
+  }
+};
+
+/* Fullscreen Image Lightbox Functions */
+window.openImageLightbox = function(src) {
+  if (!src) return;
+  const lightbox = document.getElementById("image-lightbox");
+  const lightboxImg = document.getElementById("image-lightbox-img");
+  if (lightbox && lightboxImg) {
+    lightboxImg.src = src;
+    lightbox.classList.add("active");
+  }
+};
+
+window.closeImageLightbox = function() {
+  const lightbox = document.getElementById("image-lightbox");
+  if (lightbox) {
+    lightbox.classList.remove("active");
+  }
+};
+
+function initActionModalListeners() {
+  const closeBtn = document.getElementById("action-modal-close");
+  const closeBtnFooter = document.getElementById("action-modal-close-btn");
+  const modal = document.getElementById("action-details-modal");
+
+  const lightbox = document.getElementById("image-lightbox");
+  const lightboxClose = document.getElementById("image-lightbox-close");
+
+  if (closeBtn) closeBtn.onclick = window.closeActionDetailsModal;
+  if (closeBtnFooter) closeBtnFooter.onclick = window.closeActionDetailsModal;
+
+  if (modal) {
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        window.closeActionDetailsModal();
+      }
+    };
+  }
+
+  if (lightboxClose) lightboxClose.onclick = window.closeImageLightbox;
+  if (lightbox) {
+    lightbox.onclick = (e) => {
+      if (e.target === lightbox || e.target.classList.contains("image-lightbox-img")) {
+        window.closeImageLightbox();
+      }
+    };
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (lightbox && lightbox.classList.contains("active")) {
+        window.closeImageLightbox();
+      } else if (modal && modal.classList.contains("active")) {
+        window.closeActionDetailsModal();
+      }
+    }
+  });
 }
 
 /* ==========================================================================
@@ -285,7 +509,7 @@ function renderFormationsAndNews() {
             <p class="formation-desc">${form.description}</p>
             <div class="formation-meta">
               <div class="trainer-info">
-                <span>Formateur</span>
+                <span>Formateur / Formatrice</span>
                 ${form.trainer}
               </div>
               <a href="${form.link}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">S'inscrire</a>
