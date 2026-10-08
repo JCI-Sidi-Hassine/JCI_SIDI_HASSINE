@@ -2794,3 +2794,68 @@ textarea.form-control {
     height: 200px;
   }
 }
+
+/* ==========================================================================
+   Jumelages Nationaux Section Styles
+   ========================================================================== */
+.jumelages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.jumelage-card {
+  background: rgba(19, 31, 66, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.jumelage-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(79, 195, 199, 0.4);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+.jumelage-img-wrapper {
+  width: 100%;
+  height: 210px;
+  position: relative;
+  overflow: hidden;
+  background: #0b1120;
+}
+
+.jumelage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.jumelage-card:hover .jumelage-img {
+  transform: scale(1.06);
+}
+
+.jumelage-content {
+  padding: 1.25rem 1rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+}
+
+.jumelage-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.4;
+  margin-bottom: 0;
+  font-family: 'Outfit', sans-serif;
+}
+

@@ -102,6 +102,11 @@
               <span>Récompenses & Soumissions</span>
             </a>
           </li>
+          <li class="admin-menu-item">
+            <a href="#" class="admin-menu-link" data-target="section-jumelages">
+              <span>Jumelages Nationaux</span>
+            </a>
+          </li>
         </ul>
         
         <div style="margin-top: auto; padding: 0 2rem;">
@@ -347,6 +352,34 @@
           </div>
         </section>
 
+        <!-- ==========================================
+             H. JUMELAGES NATIONAUX SECTION
+             ========================================== -->
+        <section id="section-jumelages" class="admin-section">
+          <div class="admin-section-header">
+            <h2 class="admin-section-title">Gérer les Jumelages Nationaux</h2>
+            <button class="btn btn-primary" onclick="openJumelageModal()">+ Ajouter un Jumelage</button>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Nom de l'OLM</th>
+                  <th>Titre</th>
+                  <th>Année</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-jumelages-tbody">
+                <!-- Loaded dynamically via admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -552,6 +585,45 @@
           <textarea id="recompense-desc-input" class="form-control" rows="3" placeholder="Description courte des résultats ou de l'impact..."></textarea>
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL: JUMELAGE ADD/EDIT
+       ========================================== -->
+  <div class="modal" id="modal-jumelage">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-jumelage-title">Ajouter un Jumelage National</h3>
+        <button class="modal-close" onclick="closeModal('modal-jumelage')">&times;</button>
+      </div>
+      <form id="form-jumelage">
+        <input type="hidden" id="jumelage-edit-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="jumelage-name-input" class="form-label">Nom de l'OLM partenaire *</label>
+            <input type="text" id="jumelage-name-input" class="form-control" placeholder="Ex: JCI Oued Ellil" required>
+          </div>
+          <div class="form-group">
+            <label for="jumelage-year-input" class="form-label">Année de jumelage</label>
+            <input type="text" id="jumelage-year-input" class="form-control" placeholder="Ex: 2025" value="2025">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="jumelage-title-input" class="form-label">Titre complet</label>
+          <input type="text" id="jumelage-title-input" class="form-control" placeholder="Ex: Cérémonie de jumelage 2025 – JCI Oued Ellil">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo du Jumelage (Télécharger du PC ou URL)</label>
+          <input type="file" id="jumelage-image-file" class="form-control" accept="image/*" style="margin-bottom: 0.5rem;">
+          <input type="text" id="jumelage-image-input" class="form-control" placeholder="Ou URL d'image (ex: image/jumelage_ceremony.png)...">
+        </div>
+        <div class="form-group">
+          <label for="jumelage-desc-input" class="form-label">Description / Détails</label>
+          <textarea id="jumelage-desc-input" class="form-control" rows="3" placeholder="Description de la convention de jumelage..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer le Jumelage</button>
       </form>
     </div>
   </div>

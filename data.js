@@ -240,6 +240,50 @@ const INITIAL_RECOMPENSES = [
   }
 ];
 
+const INITIAL_JUMELAGES = [
+  {
+    id: "jumelage-oued-ellil",
+    name: "JCI Oued Ellil",
+    title: "Cérémonie de jumelage 2025 – JCI Oued Ellil",
+    year: "2025",
+    description: "Convention de jumelage national visant à renforcer la coopération entre les deux OLM et créer un impact durable.",
+    image: "image/jumelage_ceremony.png"
+  },
+  {
+    id: "jumelage-rades",
+    name: "JCI Radès",
+    title: "Cérémonie de jumelage 2025 – JCI Radès",
+    year: "2025",
+    description: "Partenariat stratégique et jumelage national favorisant l'échange de compétences et les projets inter-OLM.",
+    image: "image/jumelage_ceremony.png"
+  },
+  {
+    id: "jumelage-nouvelle-medina",
+    name: "JCI Nouvelle Médina",
+    title: "Cérémonie de jumelage 2025 – JCI Nouvelle Médina",
+    year: "2025",
+    description: "Alliance fraternelle pour le développement du leadership citoyen et la synergie d'actions locales.",
+    image: "image/jumelage_ceremony.png"
+  },
+  {
+    id: "jumelage-manouba",
+    name: "JCI Manouba",
+    title: "Cérémonie de jumelage 2025 – JCI Manouba",
+    year: "2025",
+    description: "Convention de partenariat et de jumelage visant à promouvoir l'action communautaire et la formation partagée.",
+    image: "image/jumelage_ceremony.png"
+  },
+  {
+    id: "jumelage-bardo",
+    name: "JCI Bardo",
+    title: "Cérémonie de jumelage 2025 – JCI Bardo",
+    year: "2025",
+    description: "Jumelage national scellant une collaboration durable pour la création d'initiatives à fort impact social.",
+    image: "image/jumelage_ceremony.png"
+  }
+];
+
+
 // Global Date Formatter supporting multi-day dates (date ranges)
 function formatDateRange(startDateStr, endDateStr) {
   if (!startDateStr) return "";
@@ -304,6 +348,9 @@ function initLocalStorage() {
   if (!localStorage.getItem("jci_recompenses")) {
     localStorage.setItem("jci_recompenses", JSON.stringify(INITIAL_RECOMPENSES));
   }
+  if (!localStorage.getItem("jci_jumelages")) {
+    localStorage.setItem("jci_jumelages", JSON.stringify(INITIAL_JUMELAGES));
+  }
 }
 
 // Helper to save data online (Firebase Firestore) in background
@@ -364,7 +411,8 @@ async function syncDatabase() {
         bureau: JSON.parse(localStorage.getItem('jci_bureau')),
         bureau_directeur: JSON.parse(localStorage.getItem('jci_bureau_directeur')),
         partners: JSON.parse(localStorage.getItem('jci_partners')),
-        recompenses: JSON.parse(localStorage.getItem('jci_recompenses'))
+        recompenses: JSON.parse(localStorage.getItem('jci_recompenses')),
+        jumelages: JSON.parse(localStorage.getItem('jci_jumelages'))
       };
 
       // Write each document
@@ -467,5 +515,24 @@ const JciData = {
       console.warn("localStorage quota exceeded, saving online:", err);
     }
     saveOnline("recompenses", recompenses, now);
+  },
+
+  getJumelages: () => {
+    try {
+      const data = localStorage.getItem("jci_jumelages");
+      return data ? JSON.parse(data) : INITIAL_JUMELAGES;
+    } catch (err) {
+      return INITIAL_JUMELAGES;
+    }
+  },
+  saveJumelages: (jumelages) => {
+    const now = Date.now();
+    try {
+      localStorage.setItem("jci_jumelages", JSON.stringify(jumelages));
+      localStorage.setItem("jci_jumelages_updated_at", now.toString());
+    } catch (err) {
+      console.warn("localStorage quota exceeded, saving online:", err);
+    }
+    saveOnline("jumelages", jumelages, now);
   }
 };

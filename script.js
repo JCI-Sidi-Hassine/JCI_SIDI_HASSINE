@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initBureauSection();
   initBureauDirecteurSection();
   initRecompensesSection();
+  renderJumelages();
   renderPartners();
 });
 
@@ -1099,5 +1100,40 @@ function renderRecompensesForYear(year) {
 
   container.innerHTML = html;
 }
+
+/* ==========================================================================
+   Jumelages Nationaux Renderer
+   ========================================================================== */
+function renderJumelages() {
+  const container = document.getElementById("jumelages-grid");
+  if (!container) return;
+
+  const jumelages = JciData.getJumelages();
+  container.innerHTML = "";
+
+  if (!jumelages || jumelages.length === 0) {
+    container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-light-muted);">Aucun jumelage enregistré pour le moment.</p>`;
+    return;
+  }
+
+  jumelages.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "jumelage-card";
+
+    const titleText = item.title || `Cérémonie de jumelage ${item.year ? item.year + ' – ' : ''}${item.name}`;
+    const imgSrc = item.image || "image/jumelage_ceremony.png";
+
+    card.innerHTML = `
+      <div class="jumelage-img-wrapper">
+        <img src="${imgSrc}" alt="${item.name}" class="jumelage-img" onerror="this.src='image/jumelage_ceremony.png'">
+      </div>
+      <div class="jumelage-content">
+        <h3 class="jumelage-title">${titleText}</h3>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
 
 

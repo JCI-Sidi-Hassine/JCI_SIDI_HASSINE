@@ -142,6 +142,7 @@ function loadDashboardData() {
   initAdminBureauDirecteurSection();
   renderAdminPartners();
   renderAdminRecompenses();
+  renderAdminJumelages();
 }
 
 /* ==========================================================================
@@ -1180,3 +1181,154 @@ function initFormSubmissions() {
 window.closeModal = function(modalId) {
   document.getElementById(modalId).classList.remove("active");
 };
+
+/* ==========================================================================
+   H. Jumelages Nationaux CRUD Operations
+   ========================================================================== */
+function renderAdminJumelages() {
+  const tbody = document.getElementById("admin-jumelages-tbody");
+  if (!tbody) return;
+
+  const jumelages = JciData.getJumelages() || [];
+  tbody.innerHTML = "";
+
+  if (jumelages.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Aucun jumelage enregistré.</td></tr>`;
+    return;
+  }
+
+  jumelages.forEach(item => {
+    const tr = document.createElement("tr");
+    const imgSrc = item.image || "image/jumelage_ceremony.png";
+    const titleText = item.title || `Cérémonie de jumelage ${item.year ? item.year + ' – ' : ''}${item.name}`;
+
+    tr.innerHTML = `
+      <td><img src="${imgSrc}" alt="${item.name}" class="admin-table-thumb" onerror="this.src='image/jumelage_ceremony.png'"></td>
+      <td><strong>${item.name}</strong></td>
+      <td>${titleText}</td>
+      <td><span class="badge" style="background: var(--light-bg); color: var(--navy);">${item.year || '2025'}</span></td>
+      <td style="max-width: 250px; font-size: 0.85rem;">${item.description || '-'}</td>
+      <td>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary btn-sm" onclick="editJumelage('${item.id}')">Éditer</button>
+          <button class="btn btn-secondary btn-sm" style="color: var(--danger); border-color: var(--danger);" onclick="deleteJumelage('${item.id}')">Supprimer</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.openJumelageModal = function(editId = null) {
+  const modal = document.getElementById("modal-jumelage");
+  const modalTitle = document.getElementById("modal-jumelage-title");
+  const form = document.getElementById("form-jumelage");
+
+  if (!modal || !form) return;
+
+  form.reset();
+  document.getElementById("jumelage-edit-id").value = "";
+
+  if (editId) {
+    const jumelages = JciData.getJumelages() || [];
+    const item = jumelages.find(j => j.id === editId);
+    if (item) {
+      document.getElementById("jumelage-edit-id").value = item.id;
+      document.getElementById("jumelage-name-input").value = item.name || "";
+      if (document.getElementById("jumelage-year-input")) {
+        document.getElementById("jumelage-year-input").value = item.year || "2025";
+      }
+      document.getElementById("jumelage-title-input").value = item.title || "";
+      document.getElementById("jumelage-image-input").value = (item.image && !item.image.startsWith("data:")) ? item.image : "";
+      if (document.getElementById("jumelage-desc-input")) {
+        document.getElementById("jumelage-desc-input").value = item.description || "";
+      }
+      modalTitle.textContent = "Éditer le Jumelage";
+    }
+  } else {
+    modalTitle.textContent = "Ajouter un Jumelage National";
+  }
+
+  modal.classList.add("active");
+};
+
+window.editJumelage = function(id) {
+  openJumelageModal(id);
+};
+
+window.deleteJumelage = function(id) {
+  if (confirm("Voulez-vous vraiment supprimer ce jumelage ?")) {
+    let jumelages = JciData.getJumelages() || [];
+    jumelages = jumelages.filter(j => j.id !== id);
+    JciData.saveJumelages(jumelages);
+    renderAdminJumelages();
+  }
+};
+
+// Form submit listener for Jumelage
+const formJumelage = document.getElementById("form-jumelage");
+if (formJumelage) {
+  formJumelage.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("jumelage-edit-id").value;
+    const name = document.getElementById("jumelage-name-input").value.trim();
+    const yearEl = document.getElementById("jumelage-year-input");
+    const year = yearEl ? yearEl.value.trim() : "2025";
+    let title = document.getElementById("jumelage-title-input").value.trim();
+    if (!title) {
+      title = `Cérémonie de jumelage ${year ? year + ' – ' : ''}${name}`;
+    }
+    const descEl = document.getElementById("jumelage-desc-input");
+    const description = descEl ? descEl.value.trim() : "";
+
+    const fileInput = document.getElementById("jumelage-image-file");
+    const urlInput = document.getElementById("jumelage-image-input");
+
+    let allJumelages = JciData.getJumelages() || [];
+    const existingItem = editId ? allJumelages.find(j => j.id === editId) : null;
+
+    let image = "";
+    if (existingItem && !fileInput.files[0] && !urlInput.value.trim()) {
+      image = existingItem.image || "image/jumelage_ceremony.png";
+    } else {
+      try {
+        image = await getEntityImage(fileInput, urlInput);
+      } catch (err) {
+        image = "image/jumelage_ceremony.png";
+      }
+    }
+
+    if (!image) {
+      image = "image/jumelage_ceremony.png";
+    }
+
+    if (editId) {
+      const index = allJumelages.findIndex(j => j.id === editId);
+      if (index !== -1) {
+        allJumelages[index] = {
+          id: editId,
+          name,
+          year,
+          title,
+          description,
+          image
+        };
+      }
+    } else {
+      const newId = "jumelage-" + Date.now();
+      allJumelages.push({
+        id: newId,
+        name,
+        year,
+        title,
+        description,
+        image
+      });
+    }
+
+    JciData.saveJumelages(allJumelages);
+    closeModal("modal-jumelage");
+    renderAdminJumelages();
+  });
+}
+
