@@ -1086,7 +1086,7 @@ function renderRecompensesForYear(year) {
               ${formattedDate ? `<span>📅 ${formattedDate}</span>` : ''}
             </div>
             ` : ''}
-            <p class="recompense-desc">${item.description || ''}</p>
+            <p class="recompense-desc">${(item.description || '').replace(/\n/g, '<br>')}</p>
           </div>
         </div>
       `;
